@@ -1,4 +1,4 @@
-# Sirius — AI-powered reconciliation and exception resolution agent for payments data
+# Sirius — AI powered reconciliation and exception resolution agent for payments data
 
 ## Why Sirius
 
@@ -30,21 +30,3 @@ Finance teams often reconcile in spreadsheets, matching thousands of rows by han
 
 ---
 
-## Tech Stack
-
-- **Frontend:** React 19, TypeScript, Vite
-- **Styling:** Tailwind CSS v4
-- **Icons & Utilities:** Lucide React, date-fns
-
-## Getting Started
-
-```bash
-# Install dependencies
-npm install
-
-# Start the development server
-npm run dev
-
-# Build for production
-npm run build
-```
