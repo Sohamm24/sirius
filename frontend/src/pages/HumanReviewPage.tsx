@@ -5,8 +5,8 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AppHeader } from '../components/AppHeader';
 import { CaseReviewModal } from '../components/CaseReviewModal';
-import { DemoBadge } from '../components/DemoBadge';
 import { ReportSidebar } from '../components/ReportSidebar';
 import { useReconciliationStore } from '../stores/useReconciliationStore';
 import type { CaseResolutionStatus, ReviewCase } from '../types';
@@ -26,13 +26,16 @@ export function HumanReviewPage() {
 
   if (!activeRun) {
     return (
-      <div className="report-page-shell">
-        <ReportSidebar activeTab="human-review" />
-        <main className="report-main-content">
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>
-            No reconciliation report selected
-          </h1>
-        </main>
+      <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+        <AppHeader />
+        <div className="report-page-shell">
+          <ReportSidebar activeTab="human-review" />
+          <main className="report-main-content">
+            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>
+              No reconciliation report selected
+            </h1>
+          </main>
+        </div>
       </div>
     );
   }
@@ -66,19 +69,12 @@ export function HumanReviewPage() {
   };
 
   return (
-    <div className="report-page-shell">
-      <ReportSidebar activeTab="human-review" />
+    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+      <AppHeader />
+      <div className="report-page-shell">
+        <ReportSidebar activeTab="human-review" />
 
-      <main className="report-main-content">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
+        <main className="report-main-content">
           <div>
             <h1
               style={{
@@ -88,47 +84,77 @@ export function HumanReviewPage() {
                 color: '#071c29',
               }}
             >
-              human review cases
+              Human review cases
             </h1>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#64748b' }}>
-              Cases that need your attention before they can be resolved.
+            <p style={{ margin: '6px 0 22px', fontSize: 14, color: '#64748b' }}>
+              Review the transactions that need your attention before they can be
+              resolved.
             </p>
           </div>
-          <DemoBadge label="Demo review queue" />
-        </div>
 
-        <hr
-          style={{
-            border: 'none',
-            borderTop: '1px solid #e2e8f0',
-            margin: '20px 0 24px',
-          }}
-        />
-
-        <section
-          aria-label="Pending human approval summary"
-          className="human-review-summary-banner"
-        >
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: '#475569' }}>
-              Pending human approval ({pendingCases.length} of{' '}
-              {activeRun.reviewCases.length} cases)
-            </div>
+          <section
+            aria-label="Pending human approval summary"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: 16,
+              marginBottom: 28,
+            }}
+          >
             <div
               style={{
-                marginTop: 6,
-                fontSize: 26,
-                fontWeight: 700,
-                color: '#071c29',
+                background: '#eef9fe',
+                border: '1px solid #d8e0e8',
+                borderRadius: 14,
+                padding: '18px 20px',
               }}
             >
-              {formatInrExact(activeRun.metrics.pendingHumanApprovalInr)}
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29' }}>
+                Cases pending review
+              </div>
+              <div
+                style={{
+                  marginTop: 8,
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color: '#071c29',
+                  lineHeight: 1.1,
+                }}
+              >
+                {pendingCases.length}
+              </div>
+              <div style={{ marginTop: 6, fontSize: 13, color: '#64748b' }}>
+                Cases that need a decision
+              </div>
             </div>
-          </div>
-          <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>
-            Review each case and decide on the next action.
-          </p>
-        </section>
+
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #d8e0e8',
+                borderRadius: 14,
+                padding: '18px 20px',
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29' }}>
+                Amount pending approval
+              </div>
+              <div
+                style={{
+                  marginTop: 8,
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color: '#071c29',
+                  lineHeight: 1.1,
+                }}
+              >
+                {formatInrExact(activeRun.metrics.pendingHumanApprovalInr)}
+              </div>
+              <div style={{ marginTop: 6, fontSize: 13, color: '#64748b' }}>
+                Total value awaiting human approval
+              </div>
+            </div>
+          </section>
 
         {statusNotice && (
           <div
@@ -372,6 +398,7 @@ export function HumanReviewPage() {
         onClose={() => setSelectedCase(null)}
         onSaveDecision={handleSaveDecision}
       />
+      </div>
     </div>
   );
 }

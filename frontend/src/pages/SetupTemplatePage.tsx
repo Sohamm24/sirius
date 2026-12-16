@@ -15,9 +15,8 @@ export function SetupTemplatePage() {
 
       <div
         style={{
-          maxWidth: 1080,
-          margin: '0 auto',
-          padding: '4px 32px 64px',
+          margin: '0 2%',
+          padding: '4px 10px 64px',
           display: 'grid',
           gridTemplateColumns: 'auto 1fr',
           gap: 24,

@@ -1,6 +1,5 @@
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { DemoBadge } from '../components/DemoBadge';
 import { ASSETS } from '../config/assets';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useNavigationStore } from '../stores/useNavigationStore';
@@ -61,17 +60,6 @@ export function AuthPage() {
     }
   };
 
-  const handleFillDemo = () => {
-    clearAuthError();
-    setFieldErrors({});
-    if (authMode === 'signup') {
-      setFullName('Soham Finance');
-      setConfirmPassword('sirius-demo-2026');
-    }
-    setEmail('finance@sirius.demo');
-    setPassword('sirius-demo-2026');
-  };
-
   const handleForgotSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!forgotEmail.trim() || !forgotEmail.includes('@')) {
@@ -84,8 +72,8 @@ export function AuthPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff', padding: '24px 32px 48px' }}>
-      <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: '#ffffff', padding: '24px 10px 48px' }}>
+      <div style={{ margin: '0 2%' }}>
         <header style={{ marginBottom: 32 }}>
           <button
             type="button"
@@ -103,7 +91,7 @@ export function AuthPage() {
             <img
               src={ASSETS.logo}
               alt="Sirius"
-              style={{ height: 30, width: 'auto', display: 'block' }}
+              style={{ height: 33, width: 'auto', display: 'block' }}
             />
           </button>
         </header>
@@ -163,7 +151,6 @@ export function AuthPage() {
               >
                 {authMode === 'signin' ? 'Welcome back' : 'Create your account'}
               </h2>
-              <DemoBadge label="Local demo auth" />
             </div>
 
             <p style={{ margin: '6px 0 24px', fontSize: 14, color: '#64748b' }}>
@@ -534,29 +521,7 @@ export function AuthPage() {
                   </>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                style={{
-                  background: '#f1f5f9',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 9999,
-                  padding: '4px 12px',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  color: '#071c29',
-                  cursor: 'pointer',
-                }}
-              >
-                Fill demo credentials
-              </button>
             </div>
-
-            <p style={{ margin: '14px 0 0', fontSize: 12, color: '#64748b' }}>
-              Demo notice: Authentication is simulated locally in your browser. No
-              backend authentication server is connected.
-            </p>
           </section>
         </main>
       </div>

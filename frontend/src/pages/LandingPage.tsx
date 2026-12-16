@@ -37,17 +37,8 @@ export function LandingPage() {
 
   return (
     <div style={{ background: '#ffffff', minHeight: '100vh', color: '#071c29' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '16px 24px 0' }}>
-        <header
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-            flexWrap: 'wrap',
-            paddingBottom: 14,
-          }}
-        >
+      <div style={{ margin: '0 2%', padding: '16px 7px 0' }}>
+        <header className="landing-header">
           <a
             href="#/"
             onClick={(e) => {
@@ -55,41 +46,49 @@ export function LandingPage() {
               navigate('landing');
             }}
             aria-label="Sirius home"
-            style={{ display: 'inline-flex', alignItems: 'center' }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              paddingBottom: 14,
+            }}
           >
             <img
               src={ASSETS.logo}
               alt="Sirius"
-              style={{ height: 32, width: 'auto', display: 'block' }}
+              style={{ height: 35, width: 'auto', display: 'block' }}
             />
           </a>
 
-          <nav
-            aria-label="Primary navigation"
-            className="landing-pill-nav"
-          >
-            <a href="#how-it-works">how it works</a>
-            <a href="#applications">applications</a>
-            <a href="#collaborate">collaborate</a>
-          </nav>
+          <div className="landing-nav-notch">
+            <nav
+              aria-label="Primary navigation"
+              className="landing-pill-nav"
+            >
+              <a href="#how-it-works">how it works</a>
+              <a href="#applications">applications</a>
+              <a href="#collaborate">collaborate</a>
+            </nav>
+          </div>
 
-          <button
-            type="button"
-            className="sirius-btn-primary"
-            onClick={() => {
-              setAuthMode('signin');
-              navigate('auth');
-            }}
-            style={{ minWidth: 112 }}
-          >
-            sign in
-          </button>
+          <div style={{ paddingBottom: 14 }}>
+            <button
+              type="button"
+              className="sirius-btn-primary"
+              onClick={() => {
+                setAuthMode('signin');
+                navigate('auth');
+              }}
+              style={{ minWidth: 112 }}
+            >
+              sign in
+            </button>
+          </div>
         </header>
 
         <section className="landing-hero">
           <div className="landing-hero-glow-left" aria-hidden="true" />
           <div className="landing-hero-glow-right" aria-hidden="true" />
-          <div style={{ position: 'relative', zIndex: 1, maxWidth: 760, margin: '0 auto' }}>
+          <div style={{ position: 'relative', zIndex: 1, maxWidth: 920, margin: '0 auto' }}>
             <h1 className="landing-hero-title">
               Reconcile every transaction.
               <br />
@@ -104,7 +103,7 @@ export function LandingPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 16,
-                marginTop: 32,
+                marginTop: 22,
                 flexWrap: 'wrap',
               }}
             >
@@ -150,7 +149,7 @@ export function LandingPage() {
           <div className="landing-problem-left">
             <h2
               style={{
-                fontSize: 'clamp(28px, 3.2vw, 40px)',
+                fontSize: 'clamp(40px, 4.5vw, 58px)',
                 fontWeight: 700,
                 lineHeight: 1.15,
                 margin: 0,
@@ -189,8 +188,11 @@ export function LandingPage() {
           </div>
 
           <div className="landing-problem-pills">
-            {PROBLEM_PILLS.map((label) => (
-              <div key={label} className="landing-solution-pill">
+            {PROBLEM_PILLS.map((label, index) => (
+              <div
+                key={label}
+                className={`landing-solution-pill pill-curve-${index}`}
+              >
                 {label}
               </div>
             ))}
@@ -202,11 +204,9 @@ export function LandingPage() {
               alt="Preview of the Sirius reconciliation dashboard"
               style={{
                 width: '100%',
-                maxWidth: 360,
-                borderRadius: 14,
-                border: '1px solid #d8e0e8',
-                boxShadow: '0 14px 32px rgba(7, 28, 41, 0.1)',
-                transform: 'rotate(-4deg)',
+                maxWidth: 420,
+                transform: 'rotate(-6deg)',
+                transformOrigin: 'right center',
                 display: 'block',
               }}
             />
@@ -219,10 +219,11 @@ export function LandingPage() {
         >
           <h2
             style={{
-              fontSize: 'clamp(28px, 3.2vw, 38px)',
+              fontSize: 'clamp(40px, 4.5vw, 56px)',
               fontWeight: 700,
               margin: '0 0 28px',
               color: '#071c29',
+              textAlign: 'center',
             }}
           >
             Built for finance teams
@@ -260,7 +261,7 @@ export function LandingPage() {
         id="collaborate"
         style={{
           background: '#000000',
-          padding: '64px 24px',
+          padding: '64px 7px',
         }}
       >
         <div
@@ -276,7 +277,7 @@ export function LandingPage() {
           <h2
             style={{
               margin: 0,
-              fontSize: 28,
+              fontSize: 34,
               fontWeight: 700,
               color: '#071c29',
             }}

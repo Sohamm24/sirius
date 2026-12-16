@@ -13,31 +13,28 @@ export function ReportSidebar({ activeTab }: ReportSidebarProps) {
       aria-label="Report navigation"
       className="report-sidebar-wrapper"
     >
-      <button
-        type="button"
-        onClick={() => navigate('dashboard')}
-        style={{
-          width: '100%',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          background: '#ffffff',
-          border: '1px solid #d8e0e8',
-          borderRadius: 9999,
-          padding: '10px 18px',
-          fontSize: 14,
-          fontWeight: 500,
-          color: '#071c29',
-          cursor: 'pointer',
-          marginBottom: 20,
-        }}
-      >
-        <ChevronLeft size={16} aria-hidden="true" />
-        <span>back</span>
-      </button>
-
       <nav className="report-sidebar-nav" aria-label="Report sections">
+        <button
+          type="button"
+          onClick={() => navigate('dashboard')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            background: 'transparent',
+            border: 'none',
+            padding: '4px 8px 14px',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#cbd5e1',
+            cursor: 'pointer',
+            alignSelf: 'flex-start',
+          }}
+        >
+          <ChevronLeft size={14} aria-hidden="true" />
+          <span>Back</span>
+        </button>
+
         <button
           type="button"
           onClick={() => navigate('report')}
@@ -46,7 +43,7 @@ export function ReportSidebar({ activeTab }: ReportSidebarProps) {
             activeTab === 'report' ? 'is-active' : ''
           }`}
         >
-          reconciliation report
+          Reconciliation report
         </button>
         <button
           type="button"
@@ -56,7 +53,7 @@ export function ReportSidebar({ activeTab }: ReportSidebarProps) {
             activeTab === 'human-review' ? 'is-active' : ''
           }`}
         >
-          human review cases
+          Human review cases
         </button>
       </nav>
     </aside>
