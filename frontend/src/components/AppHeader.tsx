@@ -1,11 +1,13 @@
-import { ChevronDown, LogOut } from 'lucide-react';
+import { Check, ChevronDown, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ASSETS } from '../config/assets';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useNavigationStore } from '../stores/useNavigationStore';
+import { useReconciliationStore } from '../stores/useReconciliationStore';
 
 export function AppHeader() {
-  const { teams, selectedTeamId, signOut } = useAuthStore();
+  const { user, teams, selectedTeamId, selectTeam, signOut } = useAuthStore();
+  const { clearRuns } = useReconciliationStore();
   const { navigate } = useNavigationStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -109,25 +111,80 @@ export function AppHeader() {
         {menuOpen && (
           <div
             role="menu"
-            aria-label="Account actions"
+            aria-label="Account and workspace actions"
             style={{
               position: 'absolute',
               top: 'calc(100% + 8px)',
               right: 0,
-              minWidth: 160,
+              minWidth: 230,
               background: '#ffffff',
               border: '1px solid #d8e0e8',
               borderRadius: 12,
               boxShadow: '0 10px 28px rgba(7, 28, 41, 0.12)',
-              padding: 6,
+              padding: 8,
               zIndex: 40,
             }}
           >
+            {user && (
+              <div
+                style={{
+                  padding: '6px 10px 10px',
+                  borderBottom: '1px solid #e2e8f0',
+                  marginBottom: 6,
+                }}
+              >
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29' }}>
+                  {user.name}
+                </div>
+                <div style={{ fontSize: 12, color: '#64748b' }}>{user.email}</div>
+              </div>
+            )}
+
+            <div style={{ padding: '4px 10px', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>
+              Workspaces
+            </div>
+            {teams.map((team) => {
+              const selected = team.id === selectedTeamId;
+              return (
+                <button
+                  key={team.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    selectTeam(team.id);
+                    setMenuOpen(false);
+                  }}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: selected ? '#f1f5f9' : 'transparent',
+                    color: '#071c29',
+                    fontSize: 13,
+                    fontWeight: selected ? 600 : 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>{team.name}</span>
+                  {selected && <Check size={14} color="#071c29" aria-hidden="true" />}
+                </button>
+              );
+            })}
+
+            <div style={{ height: 1, background: '#e2e8f0', margin: '6px 0' }} />
+
             <button
               type="button"
               role="menuitem"
-              onClick={() => {
-                signOut();
+              onClick={async () => {
+                await signOut();
+                clearRuns();
                 setMenuOpen(false);
                 navigate('auth');
               }}

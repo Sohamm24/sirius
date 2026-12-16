@@ -2,13 +2,14 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  CloudUpload,
   FileSpreadsheet,
+  Loader2,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { useState, type ChangeEvent, type DragEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
-import { DemoBadge } from '../components/DemoBadge';
 import {
   ACCEPTED_FILE_INPUT,
   RECONCILIATION_TEMPLATES,
@@ -23,28 +24,34 @@ import {
 
 export function SetupSourcesPage() {
   const { navigate } = useNavigationStore();
-  const { selectedTeamId } = useAuthStore();
+  const { user, accessToken, selectedTeamId } = useAuthStore();
   const {
     selectedTemplateId,
     stagedFilesByRole,
-    setStagedFile,
+    uploadProgressByRole,
+    uploadingRoles,
+    isStartingRun,
+    dashboardError,
+    uploadSourceFile,
     removeStagedFile,
-    createDemoRunFromSetup,
+    startReconciliationRun,
   } = useReconciliationStore();
 
   const [roleErrors, setRoleErrors] = useState<Record<string, string>>({});
   const [dragOverRole, setDragOverRole] = useState<string | null>(null);
+  const [runName, setRunName] = useState('');
 
   const template =
     RECONCILIATION_TEMPLATES.find((item) => item.id === selectedTemplateId) ??
     RECONCILIATION_TEMPLATES[0];
 
+  const anyUploading = Object.values(uploadingRoles).some(Boolean);
   const allRolesStaged = template.sourceRoles.every((role) =>
     Boolean(stagedFilesByRole[role])
   );
 
-  const processSelectedFile = (role: string, file: File | undefined) => {
-    if (!file) {
+  const processSelectedFile = async (role: string, file: File | undefined) => {
+    if (!file || !accessToken) {
       return;
     }
     const validationError = validateSpreadsheetFile(file);
@@ -57,13 +64,18 @@ export function SetupSourcesPage() {
       delete next[role];
       return next;
     });
-    setStagedFile(role, {
-      role,
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type || 'spreadsheet',
-      stagedAt: new Date().toISOString(),
-    });
+
+    try {
+      await uploadSourceFile(accessToken, role, file);
+    } catch (error) {
+      setRoleErrors((prev) => ({
+        ...prev,
+        [role]:
+          error instanceof Error
+            ? error.message
+            : 'Unable to upload file to storage bucket.',
+      }));
+    }
   };
 
   const handleFileInput = (
@@ -71,7 +83,7 @@ export function SetupSourcesPage() {
     event: ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    processSelectedFile(role, file);
+    void processSelectedFile(role, file);
     event.target.value = '';
   };
 
@@ -79,14 +91,19 @@ export function SetupSourcesPage() {
     event.preventDefault();
     setDragOverRole(null);
     const file = event.dataTransfer.files?.[0];
-    processSelectedFile(role, file);
+    void processSelectedFile(role, file);
   };
 
-  const handleNext = () => {
-    if (!allRolesStaged) {
+  const handleStartReconciliation = async () => {
+    if (!allRolesStaged || !accessToken || !user || anyUploading || isStartingRun) {
       return;
     }
-    const created = createDemoRunFromSetup(selectedTeamId);
+    const created = await startReconciliationRun(
+      accessToken,
+      user.id,
+      selectedTeamId,
+      runName.trim() || undefined
+    );
     if (created) {
       navigate('report');
     }
@@ -182,19 +199,89 @@ export function SetupSourcesPage() {
               justifyContent: 'space-between',
               gap: 12,
               flexWrap: 'wrap',
-              marginBottom: 18,
+              marginBottom: 16,
             }}
           >
             <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#071c29' }}>
               Upload one file for each required source role ({template.title}).
               Accepted: .csv, .xlsx, .xls
             </p>
-            <DemoBadge label="Local browser staging (no backend upload)" />
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '3px 10px',
+                borderRadius: 9999,
+                fontSize: 12,
+                fontWeight: 500,
+                backgroundColor: '#eef9fe',
+                color: '#075985',
+                border: '1px solid #bae6fd',
+              }}
+            >
+              <CloudUpload size={13} aria-hidden="true" />
+              <span>Encrypted cloud bucket upload</span>
+            </span>
           </div>
+
+          <div style={{ marginBottom: 18 }}>
+            <label
+              htmlFor="run-name-input"
+              style={{
+                display: 'block',
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#071c29',
+                marginBottom: 6,
+              }}
+            >
+              Run label (optional)
+            </label>
+            <input
+              id="run-name-input"
+              type="text"
+              value={runName}
+              onChange={(e) => setRunName(e.target.value)}
+              placeholder={`e.g., ${template.title} - Dec Batch`}
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: '1px solid #d8e0e8',
+                fontSize: 14,
+                color: '#071c29',
+                background: '#ffffff',
+              }}
+            />
+          </div>
+
+          {dashboardError && (
+            <div
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                background: '#fee2e2',
+                border: '1px solid #fecaca',
+                color: '#991b1b',
+                borderRadius: 10,
+                padding: '10px 14px',
+                fontSize: 13,
+                marginBottom: 16,
+              }}
+            >
+              <AlertCircle size={15} aria-hidden="true" />
+              <span>{dashboardError}</span>
+            </div>
+          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {template.sourceRoles.map((role) => {
               const staged = stagedFilesByRole[role];
+              const isUploading = Boolean(uploadingRoles[role]);
+              const progress = uploadProgressByRole[role] ?? 0;
               const error = roleErrors[role];
               const inputId = `upload-${role.replace(/\s+/g, '-')}`;
               const isDragOver = dragOverRole === role;
@@ -235,7 +322,24 @@ export function SetupSourcesPage() {
                       >
                         {role}
                       </span>
-                      {staged && (
+                      {isUploading ? (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            color: '#075985',
+                            background: '#e0f2fe',
+                            padding: '2px 10px',
+                            borderRadius: 9999,
+                          }}
+                        >
+                          <Loader2 size={13} className="spin" aria-hidden="true" />
+                          <span>Uploading to bucket ({progress}%)</span>
+                        </span>
+                      ) : staged ? (
                         <span
                           style={{
                             display: 'inline-flex',
@@ -250,12 +354,33 @@ export function SetupSourcesPage() {
                           }}
                         >
                           <CheckCircle2 size={13} aria-hidden="true" />
-                          <span>Staged locally (demo)</span>
+                          <span>Stored in Supabase</span>
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
-                    {staged ? (
+                    {isUploading ? (
+                      <div style={{ marginTop: 16 }}>
+                        <div
+                          style={{
+                            height: 6,
+                            width: '100%',
+                            background: '#cbd5e1',
+                            borderRadius: 9999,
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${progress}%`,
+                              height: '100%',
+                              background: '#071c29',
+                              transition: 'width 0.18s ease',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ) : staged ? (
                       <div
                         style={{
                           display: 'flex',
@@ -351,6 +476,7 @@ export function SetupSourcesPage() {
                       id={inputId}
                       type="file"
                       accept={ACCEPTED_FILE_INPUT}
+                      disabled={isUploading || isStartingRun}
                       onChange={(e) => handleFileInput(role, e)}
                       className="sr-only"
                     />
@@ -391,6 +517,7 @@ export function SetupSourcesPage() {
             <button
               type="button"
               className="sirius-btn-secondary"
+              disabled={isStartingRun}
               onClick={() => navigate('setup-step-1')}
               style={{ minWidth: 110 }}
             >
@@ -400,17 +527,24 @@ export function SetupSourcesPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {!allRolesStaged && (
                 <span style={{ fontSize: 12, color: '#64748b' }}>
-                  Stage all {template.sourceRoles.length} source files to continue
+                  Upload all {template.sourceRoles.length} source files to continue
                 </span>
               )}
               <button
                 type="button"
                 className="sirius-btn-primary"
-                disabled={!allRolesStaged}
-                onClick={handleNext}
-                style={{ minWidth: 110 }}
+                disabled={!allRolesStaged || anyUploading || isStartingRun}
+                onClick={handleStartReconciliation}
+                style={{ minWidth: 170 }}
               >
-                next
+                {isStartingRun ? (
+                  <>
+                    <Loader2 size={15} className="spin" aria-hidden="true" />
+                    <span>Starting job...</span>
+                  </>
+                ) : (
+                  <span>Start reconciliation</span>
+                )}
               </button>
             </div>
           </div>

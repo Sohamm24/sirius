@@ -1,21 +1,23 @@
-import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, ShieldAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CaseResolutionStatus, ReviewCase } from '../types';
 import { formatInrExact } from '../utils/formatters';
-import { DemoBadge } from './DemoBadge';
 
 interface CaseReviewModalProps {
   reviewCase: ReviewCase | null;
+  isSubmitting: boolean;
   onClose: () => void;
   onSaveDecision: (
     caseId: string,
+    caseCode: string,
     status: CaseResolutionStatus,
     note: string
-  ) => void;
+  ) => Promise<boolean>;
 }
 
 export function CaseReviewModal({
   reviewCase,
+  isSubmitting,
   onClose,
   onSaveDecision,
 }: CaseReviewModalProps) {
@@ -25,7 +27,7 @@ export function CaseReviewModal({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         onClose();
       }
     }
@@ -33,7 +35,7 @@ export function CaseReviewModal({
       document.addEventListener('keydown', handleKeyDown);
       return () => document.removeEventListener('keydown', handleKeyDown);
     }
-  }, [reviewCase, onClose]);
+  }, [reviewCase, isSubmitting, onClose]);
 
   if (!reviewCase) {
     return null;
@@ -55,7 +57,7 @@ export function CaseReviewModal({
         zIndex: 60,
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target === event.currentTarget && !isSubmitting) {
           onClose();
         }
       }}
@@ -88,9 +90,45 @@ export function CaseReviewModal({
                 id="case-modal-title"
                 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#071c29' }}
               >
-                {reviewCase.id}
+                {reviewCase.caseCode}
               </h2>
-              <DemoBadge label="Demo review workflow" />
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  padding: '3px 9px',
+                  borderRadius: 9999,
+                  background:
+                    reviewCase.severity === 'critical'
+                      ? '#fee2e2'
+                      : reviewCase.severity === 'high'
+                        ? '#ffedd5'
+                        : '#f1f5f9',
+                  color:
+                    reviewCase.severity === 'critical'
+                      ? '#991b1b'
+                      : reviewCase.severity === 'high'
+                        ? '#9a3412'
+                        : '#334155',
+                }}
+              >
+                {reviewCase.severity} severity
+              </span>
+              {reviewCase.aiConfidence !== null && (
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    padding: '3px 9px',
+                    borderRadius: 9999,
+                    background: '#f1f5f9',
+                    color: '#334155',
+                  }}
+                >
+                  AI Confidence: {Math.round(reviewCase.aiConfidence * 100)}%
+                </span>
+              )}
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 14, color: '#475569' }}>
               Source: <strong>{reviewCase.source}</strong> · Reason:{' '}
@@ -100,6 +138,7 @@ export function CaseReviewModal({
           </div>
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
             aria-label="Close case review dialog"
             style={{
@@ -122,13 +161,40 @@ export function CaseReviewModal({
             border: '1px solid #bae6fd',
             borderRadius: 12,
             padding: 14,
-            marginBottom: 20,
+            marginBottom: 14,
             fontSize: 14,
             color: '#071c29',
           }}
         >
           {reviewCase.discrepancySummary}
         </div>
+
+        {reviewCase.thresholdReason && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
+              background: '#fffbeb',
+              border: '1px solid #fde68a',
+              borderRadius: 12,
+              padding: '10px 14px',
+              marginBottom: 18,
+              fontSize: 13,
+              color: '#92400e',
+            }}
+          >
+            <ShieldAlert size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+            <div>
+              <strong>Threshold Gate:</strong> {reviewCase.thresholdReason}
+              {reviewCase.aiSuggestion && (
+                <div style={{ marginTop: 4, color: '#78350f' }}>
+                  <strong>Suggested action:</strong> {reviewCase.aiSuggestion}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <div
           style={{
@@ -200,14 +266,15 @@ export function CaseReviewModal({
               marginBottom: 6,
             }}
           >
-            Reviewer note (stored in local demo state only)
+            Reviewer audit note
           </label>
           <input
             id="case-review-note"
             type="text"
             value={note}
+            disabled={isSubmitting}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="Add context for audit trail (demo)..."
+            placeholder="Add context for the reconciliation audit log..."
             style={{
               width: '100%',
               padding: '10px 12px',
@@ -218,18 +285,6 @@ export function CaseReviewModal({
             }}
           />
         </div>
-
-        <p
-          style={{
-            fontSize: 12,
-            color: '#64748b',
-            margin: '0 0 16px',
-          }}
-        >
-          Note: No backend ledger or accounting system is connected. Selecting an
-          action updates local demo state only and does not modify real financial
-          records.
-        </p>
 
         {confirmAction ? (
           <div
@@ -244,27 +299,37 @@ export function CaseReviewModal({
             }}
           >
             <div style={{ fontSize: 14, fontWeight: 600, color: '#92400e' }}>
-              Confirm demo action:{' '}
-              {confirmAction === 'approved_demo'
-                ? 'Mark as approved (demo)'
-                : confirmAction === 'escalated_demo'
-                  ? 'Escalate for follow-up (demo)'
+              Confirm decision:{' '}
+              {confirmAction === 'approved'
+                ? 'Approve match & resolve exception'
+                : confirmAction === 'escalated'
+                  ? 'Escalate for finance investigation'
                   : 'Return to pending'}
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="sirius-btn-primary"
-                onClick={() => {
-                  onSaveDecision(reviewCase.id, confirmAction, note);
-                  onClose();
+                disabled={isSubmitting}
+                onClick={async () => {
+                  const ok = await onSaveDecision(
+                    reviewCase.id,
+                    reviewCase.caseCode,
+                    confirmAction,
+                    note
+                  );
+                  if (ok) {
+                    onClose();
+                  }
                 }}
               >
-                Confirm demo update
+                {isSubmitting && <Loader2 size={14} className="spin" aria-hidden="true" />}
+                <span>{isSubmitting ? 'Saving...' : 'Confirm decision'}</span>
               </button>
               <button
                 type="button"
                 className="sirius-btn-secondary"
+                disabled={isSubmitting}
                 onClick={() => setConfirmAction(null)}
               >
                 Cancel
@@ -285,18 +350,18 @@ export function CaseReviewModal({
               <button
                 type="button"
                 className="sirius-btn-primary"
-                onClick={() => setConfirmAction('approved_demo')}
+                onClick={() => setConfirmAction('approved')}
               >
                 <CheckCircle2 size={16} aria-hidden="true" />
-                <span>Approve match (demo)</span>
+                <span>Approve match</span>
               </button>
               <button
                 type="button"
                 className="sirius-btn-secondary"
-                onClick={() => setConfirmAction('escalated_demo')}
+                onClick={() => setConfirmAction('escalated')}
               >
                 <AlertTriangle size={16} aria-hidden="true" />
-                <span>Escalate (demo)</span>
+                <span>Escalate</span>
               </button>
             </div>
             {reviewCase.status !== 'pending' && (

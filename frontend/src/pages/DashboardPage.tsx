@@ -2,17 +2,38 @@ import {
   AlertCircle,
   ArrowRight,
   FolderOpen,
+  Loader2,
   Plus,
+  RefreshCw,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useNavigationStore } from '../stores/useNavigationStore';
 import { useReconciliationStore } from '../stores/useReconciliationStore';
+import type { ReconciliationJobStatus } from '../types';
 import { formatInrCompact, formatInrExact } from '../utils/formatters';
+
+function statusBadgeStyle(status: ReconciliationJobStatus): {
+  bg: string;
+  color: string;
+  border: string;
+} {
+  switch (status) {
+    case 'completed':
+      return { bg: '#dcfce7', color: '#166534', border: '#bbf7d0' };
+    case 'needs_review':
+      return { bg: '#fef3c7', color: '#92400e', border: '#fde68a' };
+    case 'failed':
+      return { bg: '#fee2e2', color: '#991b1b', border: '#fecaca' };
+    default:
+      return { bg: '#eef9fe', color: '#075985', border: '#bae6fd' };
+  }
+}
 
 export function DashboardPage() {
   const { navigate } = useNavigationStore();
-  const { selectedTeamId } = useAuthStore();
+  const { accessToken, selectedTeamId } = useAuthStore();
   const {
     runs,
     setActiveRunId,
@@ -20,7 +41,14 @@ export function DashboardPage() {
     isDashboardLoading,
     dashboardError,
     clearDashboardError,
+    loadRuns,
   } = useReconciliationStore();
+
+  useEffect(() => {
+    if (accessToken) {
+      void loadRuns(accessToken, selectedTeamId);
+    }
+  }, [accessToken, selectedTeamId, loadRuns]);
 
   const teamRuns = runs.filter((run) => run.teamId === selectedTeamId);
 
@@ -44,9 +72,35 @@ export function DashboardPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
+            gap: 10,
+            flexWrap: 'wrap',
             marginBottom: 24,
           }}
         >
+          <button
+            type="button"
+            className="sirius-btn-secondary"
+            disabled={isDashboardLoading || !accessToken}
+            onClick={() => {
+              if (accessToken) {
+                void loadRuns(accessToken, selectedTeamId);
+              }
+            }}
+            style={{
+              borderRadius: 10,
+              padding: '10px 14px',
+              fontSize: 13,
+              fontWeight: 600,
+            }}
+          >
+            <RefreshCw
+              size={14}
+              className={isDashboardLoading ? 'spin' : ''}
+              aria-hidden="true"
+            />
+            <span>{isDashboardLoading ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+
           <button
             type="button"
             className="sirius-btn-primary"
@@ -104,24 +158,15 @@ export function DashboardPage() {
           </div>
         )}
 
-        {isDashboardLoading ? (
+        {isDashboardLoading && teamRuns.length === 0 ? (
           <div
             aria-busy="true"
             aria-label="Loading reconciliation reports"
             style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
           >
-            {[1, 2].map((skeleton) => (
-              <div
-                key={skeleton}
-                style={{
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 16,
-                  padding: 24,
-                  background: '#f8fafc',
-                  height: 148,
-                }}
-              />
-            ))}
+            <div className="sirius-skeleton" style={{ borderRadius: 20, height: 224 }} />
+            <div className="sirius-skeleton" style={{ borderRadius: 14, height: 76 }} />
+            <div className="sirius-skeleton" style={{ borderRadius: 14, height: 76 }} />
           </div>
         ) : teamRuns.length === 0 ? (
           <div
@@ -154,12 +199,12 @@ export function DashboardPage() {
                 margin: '0 0 20px',
                 fontSize: 14,
                 color: '#64748b',
-                maxWidth: 420,
+                maxWidth: 440,
                 marginInline: 'auto',
               }}
             >
-              Start a new reconciliation run to select a template and stage
-              your source CSV or Excel files.
+              Start a new reconciliation run to upload your source CSV or Excel
+              files to secure cloud storage and run automated AI reconciliation.
             </p>
             <button
               type="button"
@@ -167,13 +212,19 @@ export function DashboardPage() {
               onClick={handleStartNewRun}
             >
               <Plus size={16} aria-hidden="true" />
-              <span>new reconciliation run</span>
+              <span>New reconciliation run</span>
             </button>
           </div>
         ) : (
           <>
             {(() => {
               const latestRun = teamRuns[0];
+              const isRunning = ![
+                'completed',
+                'needs_review',
+                'failed',
+              ].includes(latestRun.status);
+
               return (
                 <section
                   aria-label="Latest reconciliation summary"
@@ -215,8 +266,25 @@ export function DashboardPage() {
                   </svg>
 
                   <div style={{ position: 'relative', zIndex: 1 }}>
-                    <div style={{ fontSize: 20, fontWeight: 600, color: '#ffffff' }}>
-                      {latestRun.templateLabel}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 20, fontWeight: 600, color: '#ffffff' }}>
+                        {latestRun.templateLabel}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          padding: '3px 10px',
+                          borderRadius: 9999,
+                          background: 'rgba(111, 222, 254, 0.16)',
+                          color: '#6fdefe',
+                          border: '1px solid rgba(111, 222, 254, 0.35)',
+                        }}
+                      >
+                        {isRunning
+                          ? `${latestRun.currentStage} · ${latestRun.progressPct}%`
+                          : latestRun.statusLabel}
+                      </span>
                     </div>
                     <div
                       style={{
@@ -227,10 +295,14 @@ export function DashboardPage() {
                         letterSpacing: '-0.02em',
                       }}
                     >
-                      {formatInrCompact(latestRun.metrics.successfullyReconciledInr)}
+                      {isRunning
+                        ? `${latestRun.progressPct}%`
+                        : formatInrCompact(latestRun.metrics.successfullyReconciledInr)}
                     </div>
                     <div style={{ marginTop: 6, fontSize: 14, color: '#94a3b8' }}>
-                      Successfully reconciled
+                      {isRunning
+                        ? `Processing ${latestRun.runName}...`
+                        : 'Successfully reconciled'}
                     </div>
                     <button
                       type="button"
@@ -247,7 +319,8 @@ export function DashboardPage() {
                         fontWeight: 600,
                       }}
                     >
-                      <span>View report</span>
+                      {isRunning && <Loader2 size={14} className="spin" aria-hidden="true" />}
+                      <span>{isRunning ? 'Watch live progress' : 'View report'}</span>
                       <ArrowRight size={15} aria-hidden="true" />
                     </button>
                   </div>
@@ -310,53 +383,79 @@ export function DashboardPage() {
                   overflow: 'hidden',
                 }}
               >
-                {teamRuns.map((run, index) => (
-                  <button
-                    key={run.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveRunId(run.id);
-                      navigate('report');
-                    }}
-                    aria-label={`Open ${run.templateLabel} report generated on ${run.generatedDateLabel} (${run.id})`}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 16,
-                      padding: '16px 22px',
-                      background: '#ffffff',
-                      border: 'none',
-                      borderTop: index === 0 ? 'none' : '1px solid #e2e8f0',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#071c29' }}>
-                        {run.templateLabel}
-                      </span>
-                      <span style={{ fontSize: 13, color: '#64748b' }}>
-                        Generated on {run.generatedDateLabel}
-                      </span>
-                    </div>
-                    <span
+                {teamRuns.map((run, index) => {
+                  const badge = statusBadgeStyle(run.status);
+                  const isRunning = !['completed', 'needs_review', 'failed'].includes(
+                    run.status
+                  );
+
+                  return (
+                    <button
+                      key={run.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveRunId(run.id);
+                        navigate('report');
+                      }}
+                      aria-label={`Open ${run.templateLabel} report generated on ${run.generatedDateLabel} (${run.id})`}
                       style={{
-                        display: 'inline-flex',
+                        width: '100%',
+                        display: 'flex',
                         alignItems: 'center',
-                        gap: 6,
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: '#071c29',
-                        flexShrink: 0,
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        padding: '16px 22px',
+                        background: '#ffffff',
+                        border: 'none',
+                        borderTop: index === 0 ? 'none' : '1px solid #e2e8f0',
+                        textAlign: 'left',
+                        cursor: 'pointer',
                       }}
                     >
-                      <span>View report</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </span>
-                  </button>
-                ))}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 15, fontWeight: 600, color: '#071c29' }}>
+                          {run.runName || run.templateLabel}
+                        </span>
+                        <span style={{ fontSize: 13, color: '#64748b' }}>
+                          Generated on {run.generatedDateLabel}
+                        </span>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            padding: '2px 10px',
+                            borderRadius: 9999,
+                            background: badge.bg,
+                            color: badge.color,
+                            border: `1px solid ${badge.border}`,
+                          }}
+                        >
+                          {isRunning && <Loader2 size={11} className="spin" aria-hidden="true" />}
+                          <span>
+                            {isRunning ? `${run.currentStage} (${run.progressPct}%)` : run.statusLabel}
+                          </span>
+                        </span>
+                      </div>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          fontSize: 14,
+                          fontWeight: 600,
+                          color: '#071c29',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <span>{isRunning ? 'Live progress' : 'View report'}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </>

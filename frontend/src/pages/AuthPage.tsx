@@ -9,10 +9,11 @@ export function AuthPage() {
   const {
     authMode,
     setAuthMode,
-    signInDemo,
-    signUpDemo,
+    signIn,
+    signUp,
     isSubmitting,
     authError,
+    authNotice,
     clearAuthError,
   } = useAuthStore();
 
@@ -52,8 +53,8 @@ export function AuthPage() {
     }
     const success =
       authMode === 'signin'
-        ? await signInDemo(email, password)
-        : await signUpDemo(fullName, email, password);
+        ? await signIn(email, password)
+        : await signUp(fullName, email, password);
 
     if (success) {
       navigate('dashboard');
@@ -156,7 +157,7 @@ export function AuthPage() {
             <p style={{ margin: '6px 0 24px', fontSize: 14, color: '#64748b' }}>
               {authMode === 'signin'
                 ? 'Sign in to continue to your workspace.'
-                : 'Set up your local demo workspace to explore Sirius.'}
+                : 'Create your account to start automated reconciliations.'}
             </p>
 
             <div
@@ -241,6 +242,27 @@ export function AuthPage() {
               >
                 <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
                 <span>{authError}</span>
+              </div>
+            )}
+
+            {authNotice && (
+              <div
+                role="status"
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  background: '#dcfce7',
+                  border: '1px solid #bbf7d0',
+                  color: '#166534',
+                  borderRadius: 10,
+                  padding: '10px 12px',
+                  fontSize: 13,
+                  marginBottom: 16,
+                }}
+              >
+                <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                <span>{authNotice}</span>
               </div>
             )}
 
