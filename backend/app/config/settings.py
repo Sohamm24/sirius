@@ -11,7 +11,11 @@ class Settings(BaseSettings):
     SUPABASE_BUCKET_NAME: str = "reconciliation-files"
 
     GROQ_API_KEY: str = ""
-    CORS_ORIGIN: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    CORS_ORIGIN: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://sirius-hudv.onrender.com",
+    ]
 
     # Industry reconciliation & AI gating thresholds
     AI_CONFIDENCE_THRESHOLD: float = 0.90
