@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     CORS_ORIGIN: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://sirius-hudv.onrender.com",
+        "https://sirius-xi-six.vercel.app",
     ]
 
     # Industry reconciliation & AI gating thresholds
