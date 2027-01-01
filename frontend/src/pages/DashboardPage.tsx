@@ -1,48 +1,16 @@
-import {
-  AlertCircle,
-  ArrowRight,
-  FolderOpen,
-  Loader2,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight,FolderOpen, Loader2, Plus, RefreshCw} from 'lucide-react';
 import { useEffect } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useNavigationStore } from '../stores/useNavigationStore';
 import { useReconciliationStore } from '../stores/useReconciliationStore';
-import type { ReconciliationJobStatus } from '../types';
-import { formatInrCompact, formatInrExact } from '../utils/formatters';
-
-function statusBadgeStyle(status: ReconciliationJobStatus): {
-  bg: string;
-  color: string;
-  border: string;
-} {
-  switch (status) {
-    case 'completed':
-      return { bg: '#dcfce7', color: '#166534', border: '#bbf7d0' };
-    case 'needs_review':
-      return { bg: '#fef3c7', color: '#92400e', border: '#fde68a' };
-    case 'failed':
-      return { bg: '#fee2e2', color: '#991b1b', border: '#fecaca' };
-    default:
-      return { bg: '#eef9fe', color: '#075985', border: '#bae6fd' };
-  }
-}
+import { statusBadgeClass } from '../components/StatusBadge';
+import { Overview } from '../components/dashboard/Overview';
 
 export function DashboardPage() {
   const { navigate } = useNavigationStore();
   const { accessToken, selectedTeamId } = useAuthStore();
-  const {
-    runs,
-    setActiveRunId,
-    resetSetupDraft,
-    isDashboardLoading,
-    dashboardError,
-    clearDashboardError,
-    loadRuns,
-  } = useReconciliationStore();
+  const {runs, setActiveRunId, resetSetupDraft, isDashboardLoading, dashboardError, clearDashboardError, loadRuns } = useReconciliationStore();
 
   useEffect(() => {
     if (accessToken) {
@@ -58,39 +26,19 @@ export function DashboardPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+    <div className="min-h-screen bg-white">
       <AppHeader />
 
-      <main
-        style={{
-          margin: '0 2%',
-          padding: '12px 10px 64px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: 10,
-            flexWrap: 'wrap',
-            marginBottom: 24,
-          }}
-        >
+      <main className="mx-[2%] px-[10px] pt-3 pb-16">
+        <div className="flex items-center justify-end gap-[10px] flex-wrap mb-6">
           <button
             type="button"
-            className="sirius-btn-secondary"
+            className="sirius-btn-secondary rounded-[10px] px-[14px] py-[10px] text-[13px] font-semibold"
             disabled={isDashboardLoading || !accessToken}
             onClick={() => {
               if (accessToken) {
                 void loadRuns(accessToken, selectedTeamId);
               }
-            }}
-            style={{
-              borderRadius: 10,
-              padding: '10px 14px',
-              fontSize: 13,
-              fontWeight: 600,
             }}
           >
             <RefreshCw
@@ -103,14 +51,8 @@ export function DashboardPage() {
 
           <button
             type="button"
-            className="sirius-btn-primary"
+            className="sirius-btn-primary rounded-[10px] px-[18px] py-[10px] text-[14px] font-semibold"
             onClick={handleStartNewRun}
-            style={{
-              borderRadius: 10,
-              padding: '10px 18px',
-              fontSize: 14,
-              fontWeight: 600,
-            }}
           >
             <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
             <span>New reconciliation run</span>
@@ -120,38 +62,16 @@ export function DashboardPage() {
         {dashboardError && (
           <div
             role="alert"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
-              background: '#fee2e2',
-              border: '1px solid #fecaca',
-              color: '#991b1b',
-              borderRadius: 12,
-              padding: '12px 16px',
-              marginBottom: 20,
-              fontSize: 14,
-            }}
+            className="flex items-center justify-between gap-3 flex-wrap bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] rounded-[12px] px-4 py-3 mb-5 text-[14px]"
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <span className="inline-flex items-center gap-2">
               <AlertCircle size={16} aria-hidden="true" />
               {dashboardError}
             </span>
             <button
               type="button"
               onClick={clearDashboardError}
-              style={{
-                background: '#ffffff',
-                border: '1px solid #fecaca',
-                borderRadius: 8,
-                padding: '4px 10px',
-                fontSize: 12,
-                fontWeight: 600,
-                color: '#991b1b',
-                cursor: 'pointer',
-              }}
+              className="bg-white border border-[#fecaca] rounded-[8px] px-[10px] py-1 text-[12px] font-semibold text-[#991b1b] cursor-pointer"
             >
               Dismiss
             </button>
@@ -162,47 +82,24 @@ export function DashboardPage() {
           <div
             aria-busy="true"
             aria-label="Loading reconciliation reports"
-            style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+            className="flex flex-col gap-5"
           >
-            <div className="sirius-skeleton" style={{ borderRadius: 20, height: 224 }} />
-            <div className="sirius-skeleton" style={{ borderRadius: 14, height: 76 }} />
-            <div className="sirius-skeleton" style={{ borderRadius: 14, height: 76 }} />
+            <div className="sirius-skeleton rounded-[20px] h-[224px]" />
+            <div className="sirius-skeleton rounded-[14px] h-[76px]" />
+            <div className="sirius-skeleton rounded-[14px] h-[76px]" />
           </div>
         ) : teamRuns.length === 0 ? (
-          <div
-            style={{
-              border: '1px solid #d8e0e8',
-              borderRadius: 16,
-              padding: '48px 24px',
-              textAlign: 'center',
-              background: '#f8fafc',
-            }}
-          >
+          <div className="border border-[#d8e0e8] rounded-[16px] px-6 py-12 text-center bg-[#f8fafc]">
             <FolderOpen
               size={36}
               color="#64748b"
-              style={{ marginBottom: 12 }}
+              className="mb-3 mx-auto"
               aria-hidden="true"
             />
-            <h2
-              style={{
-                margin: '0 0 8px',
-                fontSize: 18,
-                fontWeight: 600,
-                color: '#071c29',
-              }}
-            >
+            <h2 className="mt-0 mb-2 text-[18px] font-semibold text-[#071c29]">
               No reconciliation runs in this workspace yet
             </h2>
-            <p
-              style={{
-                margin: '0 0 20px',
-                fontSize: 14,
-                color: '#64748b',
-                maxWidth: 440,
-                marginInline: 'auto',
-              }}
-            >
+            <p className="mt-0 mb-5 text-[14px] text-[#64748b] max-w-[440px] mx-auto">
               Start a new reconciliation run to upload your source CSV or Excel
               files to secure cloud storage and run automated AI reconciliation.
             </p>
@@ -217,174 +114,22 @@ export function DashboardPage() {
           </div>
         ) : (
           <>
-            {(() => {
-              const latestRun = teamRuns[0];
-              const isRunning = ![
-                'completed',
-                'needs_review',
-                'failed',
-              ].includes(latestRun.status);
+            <Overview
+              latestRun={teamRuns[0]}
+              onViewReport={(runId) => {
+                setActiveRunId(runId);
+                navigate('report');
+              }}
+            />
 
-              return (
-                <section
-                  aria-label="Latest reconciliation summary"
-                  style={{
-                    position: 'relative',
-                    overflow: 'hidden',
-                    background: '#071c29',
-                    borderRadius: 20,
-                    padding: '32px 36px',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 32,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 320 200"
-                    style={{
-                      position: 'absolute',
-                      left: '50%',
-                      top: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      width: 320,
-                      height: 200,
-                      pointerEvents: 'none',
-                      opacity: 0.35,
-                    }}
-                  >
-                    <g transform="rotate(-24 160 100)" fill="none" stroke="#6fdefe" strokeWidth="1">
-                      <ellipse cx="160" cy="100" rx="115" ry="42" />
-                      <ellipse cx="160" cy="100" rx="92" ry="32" />
-                      <ellipse cx="160" cy="100" rx="68" ry="22" />
-                    </g>
-                    <path d="M118 28 v14 M111 35 h14" stroke="#6fdefe" strokeWidth="1.2" />
-                    <circle cx="238" cy="36" r="3" fill="#6fdefe" />
-                  </svg>
-
-                  <div style={{ position: 'relative', zIndex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 20, fontWeight: 600, color: '#ffffff' }}>
-                        {latestRun.templateLabel}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          padding: '3px 10px',
-                          borderRadius: 9999,
-                          background: 'rgba(111, 222, 254, 0.16)',
-                          color: '#6fdefe',
-                          border: '1px solid rgba(111, 222, 254, 0.35)',
-                        }}
-                      >
-                        {isRunning
-                          ? `${latestRun.currentStage} · ${latestRun.progressPct}%`
-                          : latestRun.statusLabel}
-                      </span>
-                    </div>
-                    <div
-                      style={{
-                        marginTop: 12,
-                        fontSize: 'clamp(36px, 4vw, 48px)',
-                        fontWeight: 700,
-                        lineHeight: 1.1,
-                        letterSpacing: '-0.02em',
-                      }}
-                    >
-                      {isRunning
-                        ? `${latestRun.progressPct}%`
-                        : formatInrCompact(latestRun.metrics.successfullyReconciledInr)}
-                    </div>
-                    <div style={{ marginTop: 6, fontSize: 14, color: '#94a3b8' }}>
-                      {isRunning
-                        ? `Processing ${latestRun.runName}...`
-                        : 'Successfully reconciled'}
-                    </div>
-                    <button
-                      type="button"
-                      className="sirius-btn-primary"
-                      onClick={() => {
-                        setActiveRunId(latestRun.id);
-                        navigate('report');
-                      }}
-                      style={{
-                        marginTop: 22,
-                        borderRadius: 10,
-                        padding: '10px 18px',
-                        fontSize: 14,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {isRunning && <Loader2 size={14} className="spin" aria-hidden="true" />}
-                      <span>{isRunning ? 'Watch live progress' : 'View report'}</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      background: 'rgba(255, 255, 255, 0.06)',
-                      borderRadius: 16,
-                      padding: '20px 24px',
-                      minWidth: 300,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 16,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                      <span style={{ fontSize: 13, color: '#94a3b8' }}>Under investigation</span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#ffffff' }}>
-                        {formatInrCompact(latestRun.metrics.underInvestigationInr)}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                      <span style={{ fontSize: 13, color: '#94a3b8' }}>Pending human approval</span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#ffffff' }}>
-                        {formatInrExact(latestRun.metrics.pendingHumanApprovalInr)}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                      <span style={{ fontSize: 13, color: '#94a3b8', maxWidth: 160, lineHeight: 1.35 }}>
-                        Recovered through automated resolution
-                      </span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#ffffff' }}>
-                        {formatInrExact(latestRun.metrics.recoveredAutomatedInr)}
-                      </span>
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
-
-            <section aria-label="Recent runs" style={{ marginTop: 36 }}>
-              <h2
-                style={{
-                  margin: '0 0 14px',
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: '#071c29',
-                }}
-              >
+            <section aria-label="Recent runs" className="mt-9">
+              <h2 className="mt-0 mb-[14px] text-[20px] font-bold text-[#071c29]">
                 Recent runs
               </h2>
 
-              <div
-                style={{
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 14,
-                  background: '#ffffff',
-                  overflow: 'hidden',
-                }}
-              >
+              <div className="border border-[#e2e8f0] rounded-[14px] bg-white overflow-hidden">
                 {teamRuns.map((run, index) => {
-                  const badge = statusBadgeStyle(run.status);
+                  const badgeClass = statusBadgeClass(run.status);
                   const isRunning = !['completed', 'needs_review', 'failed'].includes(
                     run.status
                   );
@@ -398,40 +143,19 @@ export function DashboardPage() {
                         navigate('report');
                       }}
                       aria-label={`Open ${run.templateLabel} report generated on ${run.generatedDateLabel} (${run.id})`}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 16,
-                        padding: '16px 22px',
-                        background: '#ffffff',
-                        border: 'none',
-                        borderTop: index === 0 ? 'none' : '1px solid #e2e8f0',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                      }}
+                      className={`w-full flex items-center justify-between gap-4 px-[22px] py-4 bg-white border-0 text-left cursor-pointer ${
+                        index === 0 ? '' : 'border-t border-[#e2e8f0]'
+                      }`}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 15, fontWeight: 600, color: '#071c29' }}>
-                          {run.runName || run.templateLabel}
+                      <div className="flex items-center gap-[10px] flex-wrap">
+                        <span className="text-[15px] font-semibold text-[#071c29]">
+                          {run.templateLabel}
                         </span>
-                        <span style={{ fontSize: 13, color: '#64748b' }}>
+                        <span className="text-[13px] text-[#64748b]">
                           Generated on {run.generatedDateLabel}
                         </span>
                         <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            padding: '2px 10px',
-                            borderRadius: 9999,
-                            background: badge.bg,
-                            color: badge.color,
-                            border: `1px solid ${badge.border}`,
-                          }}
+                          className={`inline-flex items-center gap-[5px] text-[12px] font-semibold px-[10px] py-[2px] rounded-full border ${badgeClass}`}
                         >
                           {isRunning && <Loader2 size={11} className="spin" aria-hidden="true" />}
                           <span>
@@ -439,17 +163,7 @@ export function DashboardPage() {
                           </span>
                         </span>
                       </div>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: '#071c29',
-                          flexShrink: 0,
-                        }}
-                      >
+                      <span className="inline-flex items-center gap-[6px] text-[14px] font-semibold text-[#071c29] shrink-0">
                         <span>{isRunning ? 'Live progress' : 'View report'}</span>
                         <ArrowRight size={15} aria-hidden="true" />
                       </span>

@@ -72,89 +72,68 @@ export function AuthPage() {
     );
   };
 
+  const inputClass =
+    'w-full px-[14px] py-[11px] border border-[#d8e0e8] rounded-[10px] text-[14px] text-[#071c29] bg-white transition-[border-color] duration-150 ease-in-out focus:border-[#071c29]';
+  const errorClass = 'mt-[6px] mb-0 text-[12px] text-[#991b1b] font-medium';
+
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff', padding: '24px 10px 48px' }}>
-      <div style={{ margin: '0 2%' }}>
-        <header style={{ marginBottom: 32 }}>
+    <div className="min-h-screen bg-white px-[10px] pt-[24px] pb-[48px]">
+      <div className="mx-[2%]">
+        <header className="mb-8">
           <button
             type="button"
             onClick={() => navigate('landing')}
             aria-label="Back to Sirius landing page"
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-            }}
+            className="bg-transparent border-0 p-0 cursor-pointer inline-flex items-center"
           >
             <img
               src={ASSETS.logo}
               alt="Sirius"
-              style={{ height: 33, width: 'auto', display: 'block' }}
+              className="h-[33px] w-auto block"
             />
           </button>
         </header>
 
-        <main className="auth-layout-grid">
-          <div className="auth-brand-card-wrapper">
-            <div className="auth-brand-card-shadow" aria-hidden="true" />
-            <div className="auth-brand-card">
+        <main className="grid grid-cols-[minmax(300px,440px)_minmax(300px,460px)] gap-16 items-start justify-center pt-3 max-960:grid-cols-1 max-960:gap-9 max-960:max-w-[480px] max-960:mx-auto">
+          <div className="relative pr-[14px] pb-[14px] max-960:order-2">
+            <div
+              className="absolute inset-0 top-[14px] left-[14px] bg-[#071c29] rounded-[20px]"
+              aria-hidden="true"
+            />
+            <div className="relative bg-[linear-gradient(145deg,#8ae5ff_0%,#38cbf8_100%)] rounded-[20px] px-9 py-10 min-h-[460px] flex flex-col justify-between max-960:min-h-0">
               <div>
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: 'clamp(28px, 3vw, 34px)',
-                    fontWeight: 700,
-                    lineHeight: 1.15,
-                    color: '#071c29',
-                  }}
-                >
+                <h1 className="m-0 text-[clamp(28px,3vw,34px)] font-bold leading-[1.15] text-[#071c29]">
                   Reconcile with
                   <br />
                   confidence.
                 </h1>
-                <p
-                  style={{
-                    margin: '16px 0 0',
-                    fontSize: 15,
-                    lineHeight: 1.5,
-                    color: '#0f293a',
-                    maxWidth: 310,
-                  }}
-                >
+                <p className="mt-4 mb-0 text-[15px] leading-[1.5] text-[#0f293a] max-w-[310px]">
                   Bring your financial data together and resolve discrepancies
                   with clarity.
                 </p>
               </div>
 
-              <div style={{ marginTop: 32, display: 'flex', justifyContent: 'center' }}>
+              <div className="mt-8 flex justify-center">
                 <img
                   src={ASSETS.signinBanner}
                   alt="Illustration of financial ledger reconciliation with rupee verification"
-                  style={{ width: 220, maxWidth: '100%', height: 'auto' }}
+                  className="w-[220px] max-w-full h-auto"
                 />
               </div>
             </div>
           </div>
 
-          <section aria-labelledby="auth-heading" className="auth-form-panel">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <section aria-labelledby="auth-heading">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
               <h2
                 id="auth-heading"
-                style={{
-                  margin: 0,
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: '#071c29',
-                }}
+                className="m-0 text-[28px] font-bold text-[#071c29]"
               >
                 {authMode === 'signin' ? 'Welcome back' : 'Create your account'}
               </h2>
             </div>
 
-            <p style={{ margin: '6px 0 24px', fontSize: 14, color: '#64748b' }}>
+            <p className="mt-[6px] mb-6 text-[14px] text-[#64748b]">
               {authMode === 'signin'
                 ? 'Sign in to continue to your workspace.'
                 : 'Create your account to start automated reconciliations.'}
@@ -163,12 +142,7 @@ export function AuthPage() {
             <div
               role="tablist"
               aria-label="Authentication mode"
-              style={{
-                display: 'flex',
-                gap: 28,
-                borderBottom: '1px solid #e2e8f0',
-                marginBottom: 24,
-              }}
+              className="flex gap-7 border-b border-[#e2e8f0] mb-6"
             >
               <button
                 type="button"
@@ -179,20 +153,11 @@ export function AuthPage() {
                   setFieldErrors({});
                   setForgotOpen(false);
                 }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  borderBottom:
-                    authMode === 'signin'
-                      ? '2px solid #6fdefe'
-                      : '2px solid transparent',
-                  padding: '8px 0 10px',
-                  fontSize: 14,
-                  fontWeight: authMode === 'signin' ? 600 : 500,
-                  color: authMode === 'signin' ? '#071c29' : '#64748b',
-                  cursor: 'pointer',
-                  marginBottom: -1,
-                }}
+                className={`bg-transparent border-0 border-b-2 pt-2 pb-[10px] text-[14px] cursor-pointer -mb-[1px] ${
+                  authMode === 'signin'
+                    ? 'border-[#6fdefe] font-semibold text-[#071c29]'
+                    : 'border-transparent font-medium text-[#64748b]'
+                }`}
               >
                 Sign in
               </button>
@@ -205,20 +170,11 @@ export function AuthPage() {
                   setFieldErrors({});
                   setForgotOpen(false);
                 }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  borderBottom:
-                    authMode === 'signup'
-                      ? '2px solid #6fdefe'
-                      : '2px solid transparent',
-                  padding: '8px 0 10px',
-                  fontSize: 14,
-                  fontWeight: authMode === 'signup' ? 600 : 500,
-                  color: authMode === 'signup' ? '#071c29' : '#64748b',
-                  cursor: 'pointer',
-                  marginBottom: -1,
-                }}
+                className={`bg-transparent border-0 border-b-2 pt-2 pb-[10px] text-[14px] cursor-pointer -mb-[1px] ${
+                  authMode === 'signup'
+                    ? 'border-[#6fdefe] font-semibold text-[#071c29]'
+                    : 'border-transparent font-medium text-[#64748b]'
+                }`}
               >
                 Create account
               </button>
@@ -227,20 +183,9 @@ export function AuthPage() {
             {authError && (
               <div
                 role="alert"
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  background: '#fee2e2',
-                  border: '1px solid #fecaca',
-                  color: '#991b1b',
-                  borderRadius: 10,
-                  padding: '10px 12px',
-                  fontSize: 13,
-                  marginBottom: 16,
-                }}
+                className="flex items-start gap-[10px] bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] rounded-[10px] px-3 py-[10px] text-[13px] mb-4"
               >
-                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                <AlertCircle size={16} className="shrink-0 mt-[2px]" aria-hidden="true" />
                 <span>{authError}</span>
               </div>
             )}
@@ -248,36 +193,19 @@ export function AuthPage() {
             {authNotice && (
               <div
                 role="status"
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  background: '#dcfce7',
-                  border: '1px solid #bbf7d0',
-                  color: '#166534',
-                  borderRadius: 10,
-                  padding: '10px 12px',
-                  fontSize: 13,
-                  marginBottom: 16,
-                }}
+                className="flex items-start gap-[10px] bg-[#dcfce7] border border-[#bbf7d0] text-[#166534] rounded-[10px] px-3 py-[10px] text-[13px] mb-4"
               >
-                <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                <CheckCircle2 size={16} className="shrink-0 mt-[2px]" aria-hidden="true" />
                 <span>{authNotice}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate>
               {authMode === 'signup' && (
-                <div style={{ marginBottom: 16 }}>
+                <div className="mb-4">
                   <label
                     htmlFor="auth-fullname"
-                    style={{
-                      display: 'block',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: '#071c29',
-                      marginBottom: 6,
-                    }}
+                    className="block text-[13px] font-semibold text-[#071c29] mb-[6px]"
                   >
                     Full name
                   </label>
@@ -289,26 +217,20 @@ export function AuthPage() {
                     placeholder="Priya Sharma"
                     disabled={isSubmitting}
                     aria-invalid={Boolean(fieldErrors.fullName)}
-                    className="auth-input"
+                    className={inputClass}
                   />
                   {fieldErrors.fullName && (
-                    <p className="auth-field-error" role="alert">
+                    <p className={errorClass} role="alert">
                       {fieldErrors.fullName}
                     </p>
                   )}
                 </div>
               )}
 
-              <div style={{ marginBottom: 16 }}>
+              <div className="mb-4">
                 <label
                   htmlFor="auth-email"
-                  style={{
-                    display: 'block',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: '#071c29',
-                    marginBottom: 6,
-                  }}
+                  className="block text-[13px] font-semibold text-[#071c29] mb-[6px]"
                 >
                   Email address
                 </label>
@@ -320,31 +242,20 @@ export function AuthPage() {
                   placeholder="you@company.com"
                   disabled={isSubmitting}
                   aria-invalid={Boolean(fieldErrors.email)}
-                  className="auth-input"
+                  className={inputClass}
                 />
                 {fieldErrors.email && (
-                  <p className="auth-field-error" role="alert">
+                  <p className={errorClass} role="alert">
                     {fieldErrors.email}
                   </p>
                 )}
               </div>
 
-              <div style={{ marginBottom: authMode === 'signup' ? 16 : 22 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: 6,
-                  }}
-                >
+              <div className={authMode === 'signup' ? 'mb-4' : 'mb-[22px]'}>
+                <div className="flex items-center justify-between mb-[6px]">
                   <label
                     htmlFor="auth-password"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: '#071c29',
-                    }}
+                    className="text-[13px] font-semibold text-[#071c29]"
                   >
                     Password
                   </label>
@@ -355,15 +266,7 @@ export function AuthPage() {
                         setForgotOpen((prev) => !prev);
                         setForgotNotice(null);
                       }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        fontSize: 13,
-                        fontWeight: 500,
-                        color: '#2563eb',
-                        cursor: 'pointer',
-                      }}
+                      className="bg-transparent border-0 p-0 text-[13px] font-medium text-[#2563eb] cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -377,26 +280,20 @@ export function AuthPage() {
                   placeholder="Enter your password"
                   disabled={isSubmitting}
                   aria-invalid={Boolean(fieldErrors.password)}
-                  className="auth-input"
+                  className={inputClass}
                 />
                 {fieldErrors.password && (
-                  <p className="auth-field-error" role="alert">
+                  <p className={errorClass} role="alert">
                     {fieldErrors.password}
                   </p>
                 )}
               </div>
 
               {authMode === 'signup' && (
-                <div style={{ marginBottom: 22 }}>
+                <div className="mb-[22px]">
                   <label
                     htmlFor="auth-confirm-password"
-                    style={{
-                      display: 'block',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: '#071c29',
-                      marginBottom: 6,
-                    }}
+                    className="block text-[13px] font-semibold text-[#071c29] mb-[6px]"
                   >
                     Confirm password
                   </label>
@@ -408,10 +305,10 @@ export function AuthPage() {
                     placeholder="Re-enter your password"
                     disabled={isSubmitting}
                     aria-invalid={Boolean(fieldErrors.confirmPassword)}
-                    className="auth-input"
+                    className={inputClass}
                   />
                   {fieldErrors.confirmPassword && (
-                    <p className="auth-field-error" role="alert">
+                    <p className={errorClass} role="alert">
                       {fieldErrors.confirmPassword}
                     </p>
                   )}
@@ -420,9 +317,8 @@ export function AuthPage() {
 
               <button
                 type="submit"
-                className="sirius-btn-primary"
+                className="sirius-btn-primary w-full px-5 py-3 text-[15px]"
                 disabled={isSubmitting}
-                style={{ width: '100%', padding: '12px 20px', fontSize: 15 }}
               >
                 {isSubmitting ? (
                   <>
@@ -444,41 +340,25 @@ export function AuthPage() {
             {forgotOpen && (
               <form
                 onSubmit={handleForgotSubmit}
-                style={{
-                  marginTop: 16,
-                  padding: 14,
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 12,
-                }}
+                className="mt-4 p-[14px] bg-[#f8fafc] border border-[#e2e8f0] rounded-[12px]"
               >
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29', marginBottom: 8 }}>
+                <div className="text-[13px] font-semibold text-[#071c29] mb-2">
                   Password recovery (demo)
                 </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="flex gap-2 flex-wrap">
                   <input
                     type="email"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
                     placeholder="Enter account email"
-                    className="auth-input"
-                    style={{ flex: 1, minWidth: 180 }}
+                    className={`${inputClass} flex-1 min-w-[180px]`}
                   />
                   <button type="submit" className="sirius-btn-secondary">
                     Send reset
                   </button>
                 </div>
                 {forgotNotice && (
-                  <p
-                    style={{
-                      margin: '8px 0 0',
-                      fontSize: 12,
-                      color: '#475569',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
+                  <p className="mt-2 mb-0 text-[12px] text-[#475569] flex items-center gap-[6px]">
                     <CheckCircle2 size={14} aria-hidden="true" />
                     <span>{forgotNotice}</span>
                   </p>
@@ -486,18 +366,7 @@ export function AuthPage() {
               </form>
             )}
 
-            <div
-              style={{
-                marginTop: 18,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 10,
-                flexWrap: 'wrap',
-                fontSize: 13,
-                color: '#64748b',
-              }}
-            >
+            <div className="mt-[18px] flex items-center justify-between gap-[10px] flex-wrap text-[13px] text-[#64748b]">
               <div>
                 {authMode === 'signin' ? (
                   <>
@@ -508,14 +377,7 @@ export function AuthPage() {
                         setAuthMode('signup');
                         setFieldErrors({});
                       }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        fontWeight: 600,
-                        color: '#071c29',
-                        cursor: 'pointer',
-                      }}
+                      className="bg-transparent border-0 p-0 font-semibold text-[#071c29] cursor-pointer"
                     >
                       Create an account
                     </button>
@@ -529,14 +391,7 @@ export function AuthPage() {
                         setAuthMode('signin');
                         setFieldErrors({});
                       }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        fontWeight: 600,
-                        color: '#071c29',
-                        cursor: 'pointer',
-                      }}
+                      className="bg-transparent border-0 p-0 font-semibold text-[#071c29] cursor-pointer"
                     >
                       Sign in
                     </button>

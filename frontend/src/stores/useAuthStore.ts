@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DEMO_TEAMS } from '../config/demoData';
+import { TEAMS } from '../config/demoData';
 import type { AuthMode, AuthUser, TeamWorkspace } from '../types';
 import { API_BASE_URL } from '../utils/api';
 
@@ -94,8 +94,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: initialSession?.user ?? null,
   accessToken: initialSession?.accessToken ?? null,
   authMode: 'signin',
-  teams: DEMO_TEAMS,
-  selectedTeamId: initialSession?.selectedTeamId ?? DEMO_TEAMS[0].id,
+  teams: TEAMS,
+  selectedTeamId: initialSession?.selectedTeamId ?? TEAMS[0].id,
   isHydrating: Boolean(initialSession?.accessToken),
   isSubmitting: false,
   authError: null,

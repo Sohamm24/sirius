@@ -1,4 +1,4 @@
-import { Check, ChevronDown, LogOut } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ASSETS } from '../config/assets';
 import { useAuthStore } from '../stores/useAuthStore';
@@ -38,71 +38,37 @@ export function AppHeader() {
   }, []);
 
   return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 40,
-        background: '#ffffff',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 16,
-        padding: '20px 10px',
-        margin: '0 2%',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+    <header className="sticky top-0 z-40 bg-white flex items-center justify-between flex-wrap gap-4 px-[10px] py-[20px] mx-[2%]">
+      <div className="flex items-center gap-4 flex-wrap">
         <button
           type="button"
           onClick={() => navigate('dashboard')}
           aria-label="Sirius home"
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-          }}
+          className="bg-transparent border-0 p-0 cursor-pointer inline-flex items-center"
         >
           <img
             src={ASSETS.logo}
             alt="Sirius"
-            style={{ height: 33, width: 'auto', display: 'block' }}
+            className="h-[33px] w-auto block"
           />
         </button>
 
         <span
           aria-hidden="true"
-          style={{ width: 1, height: 20, background: '#e2e8f0', display: 'inline-block' }}
+          className="w-[1px] h-[20px] bg-[#e2e8f0] inline-block"
         />
-        <span style={{ fontSize: 14, color: '#64748b', fontWeight: 500 }}>
+        <span className="text-[14px] text-[#64748b] font-medium">
           Reconciliation workspace
         </span>
       </div>
 
-      <div ref={menuRef} style={{ position: 'relative' }}>
+      <div ref={menuRef} className="relative">
         <button
           type="button"
           aria-haspopup="listbox"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((prev) => !prev)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 10,
-            padding: '9px 16px',
-            fontSize: 14,
-            fontWeight: 500,
-            color: '#071c29',
-            cursor: 'pointer',
-            justifyContent: 'space-between',
-          }}
+          className="inline-flex items-center justify-between gap-[10px] bg-white border border-[#e2e8f0] rounded-[10px] px-[16px] py-[9px] text-[14px] font-medium text-[#071c29] cursor-pointer"
         >
           <span>{activeTeam.name}</span>
           <ChevronDown size={15} aria-hidden="true" />
@@ -112,35 +78,18 @@ export function AppHeader() {
           <div
             role="menu"
             aria-label="Account and workspace actions"
-            style={{
-              position: 'absolute',
-              top: 'calc(100% + 8px)',
-              right: 0,
-              minWidth: 230,
-              background: '#ffffff',
-              border: '1px solid #d8e0e8',
-              borderRadius: 12,
-              boxShadow: '0 10px 28px rgba(7, 28, 41, 0.12)',
-              padding: 8,
-              zIndex: 40,
-            }}
+            className="absolute top-[calc(100%+8px)] right-0 min-w-[230px] bg-white border border-[#d8e0e8] rounded-[12px] shadow-[0_10px_28px_rgba(7,28,41,0.12)] p-2 z-40"
           >
             {user && (
-              <div
-                style={{
-                  padding: '6px 10px 10px',
-                  borderBottom: '1px solid #e2e8f0',
-                  marginBottom: 6,
-                }}
-              >
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29' }}>
+              <div className="px-[10px] pt-[6px] pb-[10px] border-b border-[#e2e8f0] mb-[6px]">
+                <div className="text-[13px] font-semibold text-[#071c29]">
                   {user.name}
                 </div>
-                <div style={{ fontSize: 12, color: '#64748b' }}>{user.email}</div>
+                <div className="text-[12px] text-[#64748b]">{user.email}</div>
               </div>
             )}
 
-            <div style={{ padding: '4px 10px', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>
+            <div className="px-[10px] py-[4px] text-[11px] font-semibold text-[#64748b] uppercase">
               Workspaces
             </div>
             {teams.map((team) => {
@@ -154,22 +103,11 @@ export function AppHeader() {
                     selectTeam(team.id);
                     setMenuOpen(false);
                   }}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    padding: '7px 10px',
-                    borderRadius: 8,
-                    border: 'none',
-                    background: selected ? '#f1f5f9' : 'transparent',
-                    color: '#071c29',
-                    fontSize: 13,
-                    fontWeight: selected ? 600 : 500,
-                    cursor: 'pointer',
-                  }}
+                  className={`w-full text-left flex items-center justify-between gap-2 px-[10px] py-[7px] rounded-[8px] border-0 text-[#071c29] text-[13px] cursor-pointer ${
+                    selected
+                      ? 'bg-[#f1f5f9] font-semibold'
+                      : 'bg-transparent font-medium'
+                  }`}
                 >
                   <span>{team.name}</span>
                   {selected && <Check size={14} color="#071c29" aria-hidden="true" />}
@@ -177,7 +115,7 @@ export function AppHeader() {
               );
             })}
 
-            <div style={{ height: 1, background: '#e2e8f0', margin: '6px 0' }} />
+            <div className="h-[1px] bg-[#e2e8f0] my-[6px]" />
 
             <button
               type="button"
@@ -188,28 +126,13 @@ export function AppHeader() {
                 setMenuOpen(false);
                 navigate('auth');
               }}
-              style={{
-                width: '100%',
-                textAlign: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '8px 10px',
-                borderRadius: 8,
-                border: 'none',
-                background: 'transparent',
-                color: '#991b1b',
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
+              className="w-full text-left flex items-center gap-2 px-[10px] py-2 rounded-[8px] border-0 bg-transparent text-black text-[13px] font-medium cursor-pointer"
             >
-              <LogOut size={14} aria-hidden="true" />
               <span>Sign out</span>
             </button>
           </div>
         )}
-        </div>
+      </div>
     </header>
   );
 }

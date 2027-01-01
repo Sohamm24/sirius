@@ -27,20 +27,9 @@ function App() {
 
   if (isHydrating) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 12,
-          background: '#ffffff',
-          color: '#071c29',
-        }}
-      >
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-white text-[#071c29]">
         <Loader2 size={28} className="spin" aria-hidden="true" />
-        <span style={{ fontSize: 14, fontWeight: 500, color: '#475569' }}>
+        <span className="text-[14px] font-medium text-[#475569]">
           Restoring your Sirius workspace...
         </span>
       </div>

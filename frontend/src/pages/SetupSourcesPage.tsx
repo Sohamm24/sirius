@@ -110,60 +110,25 @@ export function SetupSourcesPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+    <div className="min-h-screen bg-white">
       <AppHeader />
 
-      <div
-        style={{
-          margin: '0 2%',
-          padding: '4px 10px 64px',
-          display: 'grid',
-          gridTemplateColumns: 'auto 1fr',
-          gap: 24,
-          alignItems: 'start',
-        }}
-        className="setup-outer-grid"
-      >
+      <div className="mx-[2%] px-[10px] pt-1 pb-16 grid grid-cols-[auto_1fr] gap-6 items-start max-640:grid-cols-1 max-640:px-[5px] max-640:pt-1 max-640:pb-12">
         <button
           type="button"
           onClick={() => navigate('setup-step-1')}
           aria-label="Back to template selection"
-          style={{
-            background: 'none',
-            border: '1px solid transparent',
-            borderRadius: 9999,
-            padding: 8,
-            marginTop: 18,
-            cursor: 'pointer',
-            color: '#071c29',
-            display: 'inline-flex',
-          }}
+          className="bg-transparent border border-transparent rounded-full p-2 mt-[18px] cursor-pointer text-[#071c29] inline-flex"
         >
           <ArrowLeft size={20} aria-hidden="true" />
         </button>
 
-        <main className="setup-card-container">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
-              marginBottom: 14,
-            }}
-          >
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 26,
-                fontWeight: 600,
-                color: '#071c29',
-              }}
-            >
+        <main className="bg-[#fdfdfd] border border-[#f1f5f9] rounded-[20px] px-9 py-8 w-full shadow-[0_4px_20px_rgba(7,28,41,0.03)] max-640:px-[18px] max-640:py-[22px]">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap mb-[14px]">
+            <h1 className="m-0 text-[26px] font-semibold text-[#071c29]">
               connect your data sources
             </h1>
-            <span style={{ fontSize: 13, fontWeight: 500, color: '#64748b' }}>
+            <span className="text-[13px] font-medium text-[#64748b]">
               Step 2 of 2
             </span>
           </div>
@@ -174,67 +139,26 @@ export function SetupSourcesPage() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Setup progress: Step 2 of 2"
-            style={{
-              height: 4,
-              width: '100%',
-              background: '#e2e8f0',
-              borderRadius: 9999,
-              overflow: 'hidden',
-              marginBottom: 20,
-            }}
+            className="h-1 w-full bg-[#e2e8f0] rounded-full overflow-hidden mb-5"
           >
-            <div
-              style={{
-                width: '100%',
-                height: '100%',
-                background: '#6fdefe',
-              }}
-            />
+            <div className="w-full h-full bg-[#6fdefe]" />
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
-              marginBottom: 16,
-            }}
-          >
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#071c29' }}>
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+            <p className="m-0 text-[14px] font-semibold text-[#071c29]">
               Upload one file for each required source role ({template.title}).
               Accepted: .csv, .xlsx, .xls
             </p>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '3px 10px',
-                borderRadius: 9999,
-                fontSize: 12,
-                fontWeight: 500,
-                backgroundColor: '#eef9fe',
-                color: '#075985',
-                border: '1px solid #bae6fd',
-              }}
-            >
+            <span className="inline-flex items-center gap-[6px] px-[10px] py-[3px] rounded-full text-[12px] font-medium bg-[#eef9fe] text-[#075985] border border-[#bae6fd]">
               <CloudUpload size={13} aria-hidden="true" />
               <span>Encrypted cloud bucket upload</span>
             </span>
           </div>
 
-          <div style={{ marginBottom: 18 }}>
+          <div className="mb-[18px]">
             <label
               htmlFor="run-name-input"
-              style={{
-                display: 'block',
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#071c29',
-                marginBottom: 6,
-              }}
+              className="block text-[13px] font-semibold text-[#071c29] mb-[6px]"
             >
               Run label (optional)
             </label>
@@ -244,40 +168,21 @@ export function SetupSourcesPage() {
               value={runName}
               onChange={(e) => setRunName(e.target.value)}
               placeholder={`e.g., ${template.title} - Dec Batch`}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: 10,
-                border: '1px solid #d8e0e8',
-                fontSize: 14,
-                color: '#071c29',
-                background: '#ffffff',
-              }}
+              className="w-full px-3 py-[10px] rounded-[10px] border border-[#d8e0e8] text-[14px] text-[#071c29] bg-white"
             />
           </div>
 
           {dashboardError && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                background: '#fee2e2',
-                border: '1px solid #fecaca',
-                color: '#991b1b',
-                borderRadius: 10,
-                padding: '10px 14px',
-                fontSize: 13,
-                marginBottom: 16,
-              }}
+              className="flex items-center gap-2 bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] rounded-[10px] px-[14px] py-[10px] text-[13px] mb-4"
             >
               <AlertCircle size={15} aria-hidden="true" />
               <span>{dashboardError}</span>
             </div>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="flex flex-col gap-4">
             {template.sourceRoles.map((role) => {
               const staged = stagedFilesByRole[role];
               const isUploading = Boolean(uploadingRoles[role]);
@@ -289,70 +194,27 @@ export function SetupSourcesPage() {
               return (
                 <div key={role}>
                   <div
-                    style={{
-                      background: isDragOver ? '#dfe3e8' : '#e5e7eb',
-                      border: error
-                        ? '1px solid #ef4444'
+                    className={`rounded-[14px] px-5 py-4 min-h-[108px] flex flex-col justify-between ${
+                      isDragOver ? 'bg-[#dfe3e8]' : 'bg-[#e5e7eb]'
+                    } ${
+                      error
+                        ? 'border border-[#ef4444]'
                         : isDragOver
-                          ? '2px dashed #071c29'
-                          : '1px solid #d1d5db',
-                      borderRadius: 14,
-                      padding: '16px 20px',
-                      minHeight: 108,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                    }}
+                          ? 'border-2 border-dashed border-[#071c29]'
+                          : 'border border-[#d1d5db]'
+                    }`}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 10,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: '#071c29',
-                        }}
-                      >
+                    <div className="flex items-center justify-between gap-[10px] flex-wrap">
+                      <span className="text-[14px] font-semibold text-[#071c29]">
                         {role}
                       </span>
                       {isUploading ? (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: '#075985',
-                            background: '#e0f2fe',
-                            padding: '2px 10px',
-                            borderRadius: 9999,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-[6px] text-[12px] font-semibold text-[#075985] bg-[#e0f2fe] px-[10px] py-[2px] rounded-full">
                           <Loader2 size={13} className="spin" aria-hidden="true" />
                           <span>Uploading to bucket ({progress}%)</span>
                         </span>
                       ) : staged ? (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: '#166534',
-                            background: '#dcfce7',
-                            padding: '2px 10px',
-                            borderRadius: 9999,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-[5px] text-[12px] font-semibold text-[#166534] bg-[#dcfce7] px-[10px] py-[2px] rounded-full">
                           <CheckCircle2 size={13} aria-hidden="true" />
                           <span>Stored in Supabase</span>
                         </span>
@@ -360,66 +222,32 @@ export function SetupSourcesPage() {
                     </div>
 
                     {isUploading ? (
-                      <div style={{ marginTop: 16 }}>
-                        <div
-                          style={{
-                            height: 6,
-                            width: '100%',
-                            background: '#cbd5e1',
-                            borderRadius: 9999,
-                            overflow: 'hidden',
-                          }}
-                        >
+                      <div className="mt-4">
+                        <div className="h-[6px] w-full bg-[#cbd5e1] rounded-full overflow-hidden">
                           <div
-                            style={{
-                              width: `${progress}%`,
-                              height: '100%',
-                              background: '#071c29',
-                              transition: 'width 0.18s ease',
-                            }}
+                            className="h-full bg-[#071c29] transition-[width] duration-180 ease-in-out"
+                            style={{ width: `${progress}%` }}
                           />
                         </div>
                       </div>
                     ) : staged ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          flexWrap: 'wrap',
-                          marginTop: 14,
-                          background: '#ffffff',
-                          borderRadius: 10,
-                          padding: '10px 14px',
-                          border: '1px solid #d8e0e8',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div className="flex items-center justify-between gap-3 flex-wrap mt-[14px] bg-white rounded-[10px] px-[14px] py-[10px] border border-[#d8e0e8]">
+                        <div className="flex items-center gap-[10px]">
                           <FileSpreadsheet size={18} color="#071c29" aria-hidden="true" />
                           <div>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: '#071c29' }}>
+                            <div className="text-[13px] font-semibold text-[#071c29]">
                               {staged.fileName}
                             </div>
-                            <div style={{ fontSize: 12, color: '#64748b' }}>
+                            <div className="text-[12px] text-[#64748b]">
                               {formatFileSize(staged.fileSize)}
                             </div>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="flex items-center gap-2">
                           <label
                             htmlFor={inputId}
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 600,
-                              color: '#071c29',
-                              background: '#f1f5f9',
-                              border: '1px solid #cbd5e1',
-                              borderRadius: 8,
-                              padding: '6px 10px',
-                              cursor: 'pointer',
-                            }}
+                            className="text-[12px] font-semibold text-[#071c29] bg-[#f1f5f9] border border-[#cbd5e1] rounded-[8px] px-[10px] py-[6px] cursor-pointer"
                           >
                             Replace
                           </label>
@@ -427,19 +255,7 @@ export function SetupSourcesPage() {
                             type="button"
                             onClick={() => removeStagedFile(role)}
                             aria-label={`Remove ${staged.fileName} from ${role}`}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              fontSize: 12,
-                              fontWeight: 600,
-                              color: '#991b1b',
-                              background: '#fee2e2',
-                              border: '1px solid #fecaca',
-                              borderRadius: 8,
-                              padding: '6px 10px',
-                              cursor: 'pointer',
-                            }}
+                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#991b1b] bg-[#fee2e2] border border-[#fecaca] rounded-[8px] px-[10px] py-[6px] cursor-pointer"
                           >
                             <Trash2 size={13} aria-hidden="true" />
                             <span>Remove</span>
@@ -455,17 +271,7 @@ export function SetupSourcesPage() {
                         }}
                         onDragLeave={() => setDragOverRole(null)}
                         onDrop={(e) => handleDrop(role, e)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: 8,
-                          padding: '18px 12px 10px',
-                          color: '#475569',
-                          fontSize: 14,
-                          fontWeight: 500,
-                          cursor: 'pointer',
-                        }}
+                        className="flex items-center justify-center gap-2 px-3 pt-[18px] pb-[10px] text-[#475569] text-[14px] font-medium cursor-pointer"
                       >
                         <Upload size={17} aria-hidden="true" />
                         <span>upload excel/csv file</span>
@@ -485,15 +291,7 @@ export function SetupSourcesPage() {
                   {error && (
                     <p
                       role="alert"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        margin: '6px 0 0',
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: '#991b1b',
-                      }}
+                      className="flex items-center gap-[6px] mt-[6px] mb-0 text-[12px] font-medium text-[#991b1b]"
                     >
                       <AlertCircle size={14} aria-hidden="true" />
                       <span>{error}</span>
@@ -504,38 +302,27 @@ export function SetupSourcesPage() {
             })}
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
-              marginTop: 28,
-            }}
-          >
+          <div className="flex items-center justify-between gap-3 flex-wrap mt-7">
             <button
               type="button"
-              className="sirius-btn-secondary"
+              className="sirius-btn-secondary min-w-[110px]"
               disabled={isStartingRun}
               onClick={() => navigate('setup-step-1')}
-              style={{ minWidth: 110 }}
             >
               back
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <div className="flex items-center gap-[14px] flex-wrap">
               {!allRolesStaged && (
-                <span style={{ fontSize: 12, color: '#64748b' }}>
+                <span className="text-[12px] text-[#64748b]">
                   Upload all {template.sourceRoles.length} source files to continue
                 </span>
               )}
               <button
                 type="button"
-                className="sirius-btn-primary"
+                className="sirius-btn-primary min-w-[170px]"
                 disabled={!allRolesStaged || anyUploading || isStartingRun}
                 onClick={handleStartReconciliation}
-                style={{ minWidth: 170 }}
               >
                 {isStartingRun ? (
                   <>

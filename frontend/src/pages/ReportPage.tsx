@@ -2,11 +2,8 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  Cpu,
   Download,
-  FileCheck2,
   Loader2,
-  ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
@@ -27,6 +24,9 @@ const PIPELINE_STAGES = [
   { key: 'ai_reconciling', label: 'Distributed AI & Thresholds' },
   { key: 'evaluating', label: 'Strong Evals' },
 ] as const;
+
+const REPORT_SHELL_CLASS =
+  'min-h-screen bg-white mx-[2%] px-[10px] pt-9 pb-16 grid grid-cols-[248px_minmax(0,1fr)] gap-11 items-start max-960:grid-cols-1 max-960:gap-6 max-960:px-[6px] max-960:pt-5 max-960:pb-12';
 
 function stageOrder(status: string): number {
   switch (status) {
@@ -131,20 +131,14 @@ export function ReportPage() {
 
   if (isReportLoading && !activeRun) {
     return (
-      <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+      <div className="min-h-screen bg-white">
         <AppHeader />
-        <div className="report-page-shell">
+        <div className={REPORT_SHELL_CLASS}>
           <ReportSidebar activeTab="report" />
-          <main className="report-main-content">
-            <div className="sirius-skeleton" style={{ height: 32, width: 280, borderRadius: 8 }} />
-            <div
-              className="sirius-skeleton"
-              style={{ height: 140, borderRadius: 16, marginTop: 22 }}
-            />
-            <div
-              className="sirius-skeleton"
-              style={{ height: 180, borderRadius: 16, marginTop: 22 }}
-            />
+          <main>
+            <div className="sirius-skeleton h-8 w-[280px] rounded-[8px]" />
+            <div className="sirius-skeleton h-[140px] rounded-[16px] mt-[22px]" />
+            <div className="sirius-skeleton h-[180px] rounded-[16px] mt-[22px]" />
           </main>
         </div>
       </div>
@@ -153,15 +147,15 @@ export function ReportPage() {
 
   if (!activeRun) {
     return (
-      <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+      <div className="min-h-screen bg-white">
         <AppHeader />
-        <div className="report-page-shell">
+        <div className={REPORT_SHELL_CLASS}>
           <ReportSidebar activeTab="report" />
-          <main className="report-main-content">
-            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>
+          <main>
+            <h1 className="m-0 text-[26px] font-bold">
               No reconciliation report selected
             </h1>
-            <p style={{ color: '#64748b', marginTop: 8 }}>
+            <p className="text-[#64748b] mt-2">
               Return to the dashboard to select or create a reconciliation run.
             </p>
           </main>
@@ -177,7 +171,6 @@ export function ReportPage() {
   const pendingCasesCount = activeRun.reviewCases.filter(
     (item) => item.status === 'pending'
   ).length;
-  const normFiles = Object.values(activeRun.normalizationSummary || {});
 
   const handleExportClick = async (kind: 'matched' | 'agent_resolved' | 'full') => {
     if (!accessToken || exportingKind) {
@@ -197,40 +190,19 @@ export function ReportPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+    <div className="min-h-screen bg-white">
       <AppHeader />
-      <div className="report-page-shell">
+      <div className={REPORT_SHELL_CLASS}>
         <ReportSidebar activeTab="report" />
 
-        <main className="report-main-content">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              gap: 16,
-              flexWrap: 'wrap',
-            }}
-          >
+        <main>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: '#071c29',
-                }}
-              >
+              <h1 className="m-0 text-[28px] font-bold text-[#071c29]">
                 Reconciliation report
               </h1>
-              <p
-                style={{
-                  margin: '6px 0 22px',
-                  fontSize: 14,
-                  color: '#64748b',
-                }}
-              >
-                {activeRun.runName} · {activeRun.templateLabel} · Generated on{' '}
+              <p className="mt-[6px] mb-[22px] text-[14px] text-[#64748b]">
+                {activeRun.templateLabel} · Generated on{' '}
                 {activeRun.generatedDateLabel}
               </p>
             </div>
@@ -238,10 +210,9 @@ export function ReportPage() {
             {!isRunning && activeRun.status !== 'failed' && (
               <button
                 type="button"
-                className="sirius-btn-secondary"
+                className="sirius-btn-secondary rounded-[10px] px-[14px] py-[9px] text-[13px]"
                 disabled={exportingKind !== null}
                 onClick={() => void handleExportClick('full')}
-                style={{ borderRadius: 10, padding: '9px 14px', fontSize: 13 }}
               >
                 {exportingKind === 'full' ? (
                   <Loader2 size={14} className="spin" aria-hidden="true" />
@@ -258,23 +229,12 @@ export function ReportPage() {
           {activeRun.status === 'failed' && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 10,
-                background: '#fee2e2',
-                border: '1px solid #fecaca',
-                color: '#991b1b',
-                borderRadius: 14,
-                padding: '14px 18px',
-                marginBottom: 22,
-                fontSize: 14,
-              }}
+              className="flex items-start gap-[10px] bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] rounded-[14px] px-[18px] py-[14px] mb-[22px] text-[14px]"
             >
-              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+              <AlertCircle size={18} className="shrink-0 mt-[2px]" aria-hidden="true" />
               <div>
-                <div style={{ fontWeight: 700 }}>Reconciliation failed</div>
-                <div style={{ marginTop: 4 }}>
+                <div className="font-bold">Reconciliation failed</div>
+                <div className="mt-1">
                   {activeRun.errorMessage || 'An unexpected error occurred during processing.'}
                 </div>
               </div>
@@ -284,42 +244,27 @@ export function ReportPage() {
           {isRunning && (
             <section
               aria-label="Live reconciliation progress"
-              style={{
-                background: '#071c29',
-                color: '#ffffff',
-                borderRadius: 18,
-                padding: '24px 26px',
-                marginBottom: 26,
-              }}
+              className="bg-[#071c29] text-white rounded-[18px] px-[26px] py-6 mb-[26px]"
             >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  flexWrap: 'wrap',
-                  marginBottom: 14,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div className="flex items-center justify-between gap-3 flex-wrap mb-[14px]">
+                <div className="flex items-center gap-[10px]">
                   <Loader2 size={20} color="#6fdefe" className="spin" aria-hidden="true" />
                   <div>
-                    <div style={{ fontSize: 16, fontWeight: 700 }}>
+                    <div className="text-[16px] font-bold">
                       {activeRun.currentStage}
                     </div>
-                    <div style={{ fontSize: 12, color: '#94a3b8' }}>
+                    <div className="text-[12px] text-[#94a3b8]">
                       Background worker streaming progress · Job ID {activeRun.id.slice(0, 8)}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: '#6fdefe' }}>
+                <div className="text-right">
+                  <div className="text-[22px] font-bold text-[#6fdefe]">
                     {activeRun.progressPct}%
                   </div>
                   {activeRun.batchesTotal > 0 && (
-                    <div style={{ fontSize: 12, color: '#94a3b8' }}>
+                    <div className="text-[12px] text-[#94a3b8]">
                       LLM Batches: {activeRun.batchesCompleted}/{activeRun.batchesTotal}
                     </div>
                   )}
@@ -331,33 +276,15 @@ export function ReportPage() {
                 aria-valuenow={activeRun.progressPct}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                style={{
-                  height: 8,
-                  width: '100%',
-                  background: 'rgba(255, 255, 255, 0.14)',
-                  borderRadius: 9999,
-                  overflow: 'hidden',
-                  marginBottom: 18,
-                }}
+                className="h-2 w-full bg-white/14 rounded-full overflow-hidden mb-[18px]"
               >
                 <div
-                  style={{
-                    width: `${Math.max(4, activeRun.progressPct)}%`,
-                    height: '100%',
-                    background: '#6fdefe',
-                    transition: 'width 0.35s ease',
-                  }}
+                  className="h-full bg-[#6fdefe] transition-[width] duration-350 ease-in-out"
+                  style={{ width: `${Math.max(4, activeRun.progressPct)}%` }}
                 />
               </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                  gap: 10,
-                  marginBottom: 18,
-                }}
-              >
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-[10px] mb-[18px]">
                 {PIPELINE_STAGES.map((stage, idx) => {
                   const stepNum = idx + 1;
                   const done = currentStageIndex > stepNum;
@@ -365,61 +292,38 @@ export function ReportPage() {
                   return (
                     <div
                       key={stage.key}
-                      style={{
-                        background: active
-                          ? 'rgba(111, 222, 254, 0.16)'
-                          : 'rgba(255, 255, 255, 0.05)',
-                        border: active
-                          ? '1px solid rgba(111, 222, 254, 0.5)'
-                          : '1px solid rgba(255, 255, 255, 0.08)',
-                        borderRadius: 10,
-                        padding: '8px 10px',
-                        fontSize: 12,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        color: done ? '#86efac' : active ? '#6fdefe' : '#94a3b8',
-                      }}
+                      className={`rounded-[10px] px-[10px] py-2 text-[12px] flex items-center gap-[6px] ${
+                        active
+                          ? 'bg-[#6fdefe]/16 border border-[#6fdefe]/50'
+                          : 'bg-white/5 border border-white/8'
+                      } ${
+                        done
+                          ? 'text-[#86efac]'
+                          : active
+                            ? 'text-[#6fdefe]'
+                            : 'text-[#94a3b8]'
+                      }`}
                     >
                       {done ? (
                         <CheckCircle2 size={13} aria-hidden="true" />
                       ) : active ? (
                         <Loader2 size={13} className="spin" aria-hidden="true" />
                       ) : (
-                        <span
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 9999,
-                            background: '#64748b',
-                            display: 'inline-block',
-                          }}
-                        />
+                        <span className="w-[6px] h-[6px] rounded-full bg-[#64748b] inline-block" />
                       )}
-                      <span style={{ fontWeight: active ? 600 : 500 }}>{stage.label}</span>
+                      <span className={active ? 'font-semibold' : 'font-medium'}>
+                        {stage.label}
+                      </span>
                     </div>
                   );
                 })}
               </div>
 
               {activeRun.stageLogs.length > 0 && (
-                <div
-                  style={{
-                    background: 'rgba(4, 16, 25, 0.7)',
-                    borderRadius: 10,
-                    padding: '10px 14px',
-                    maxHeight: 140,
-                    overflowY: 'auto',
-                    fontSize: 12,
-                    color: '#cbd5e1',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                  }}
-                >
+                <div className="bg-[#041019]/70 rounded-[10px] px-[14px] py-[10px] max-h-[140px] overflow-y-auto text-[12px] text-[#cbd5e1] flex flex-col gap-1">
                   {activeRun.stageLogs.slice(-6).map((log, i) => (
                     <div key={`${log.timestamp}-${i}`}>
-                      <strong style={{ color: '#6fdefe' }}>[{log.stage}]</strong>{' '}
+                      <strong className="text-[#6fdefe]">[{log.stage}]</strong>{' '}
                       {log.message}
                     </div>
                   ))}
@@ -430,51 +334,48 @@ export function ReportPage() {
 
           <section
             aria-label="Reconciliation summary metrics"
-            className="report-metrics-grid"
+            className="grid grid-cols-4 gap-4 mb-[22px] max-960:grid-cols-2 max-640:grid-cols-1"
           >
-            <div
-              className="report-metric-card"
-              style={{
-                background: '#071c29',
-                borderColor: '#071c29',
-                color: '#ffffff',
-              }}
-            >
-              <div className="metric-value" style={{ color: '#ffffff' }}>
+            <div className="bg-[#071c29] border border-[#071c29] text-white rounded-[14px] px-[18px] pt-[18px] pb-5">
+              <div className="text-[22px] font-bold text-white leading-[1.2]">
                 {isRunning
                   ? '...'
                   : formatInrCompact(activeRun.metrics.successfullyReconciledInr)}
               </div>
-              <div className="metric-label" style={{ color: '#94a3b8' }}>
+              <div className="mt-[6px] text-[12px] text-[#94a3b8] leading-[1.4]">
                 Successfully reconciled
               </div>
             </div>
 
-            <div className="report-metric-card">
-              <div className="metric-value">
+            <div className="bg-white border border-[#d8e0e8] rounded-[14px] px-[18px] pt-[18px] pb-5">
+              <div className="text-[22px] font-bold text-[#071c29] leading-[1.2]">
                 {isRunning
                   ? '...'
                   : formatInrCompact(activeRun.metrics.underInvestigationInr)}
               </div>
-              <div className="metric-label">Under investigation</div>
+              <div className="mt-[6px] text-[12px] text-[#64748b] leading-[1.4]">
+                Under investigation
+              </div>
             </div>
 
-            <div className="report-metric-card">
-              <div className="metric-value">
+            <div className="bg-white border border-[#d8e0e8] rounded-[14px] px-[18px] pt-[18px] pb-5">
+              <div className="text-[22px] font-bold text-[#071c29] leading-[1.2]">
                 {isRunning
                   ? '...'
                   : formatInrExact(activeRun.metrics.pendingHumanApprovalInr)}
               </div>
-              <div className="metric-label">Pending human approval</div>
+              <div className="mt-[6px] text-[12px] text-[#64748b] leading-[1.4]">
+                Pending human approval
+              </div>
             </div>
 
-            <div className="report-metric-card">
-              <div className="metric-value">
+            <div className="bg-white border border-[#d8e0e8] rounded-[14px] px-[18px] pt-[18px] pb-5">
+              <div className="text-[22px] font-bold text-[#071c29] leading-[1.2]">
                 {isRunning
                   ? '...'
                   : formatInrExact(activeRun.metrics.recoveredAutomatedInr)}
               </div>
-              <div className="metric-label">
+              <div className="mt-[6px] text-[12px] text-[#64748b] leading-[1.4]">
                 Recovered through automated resolution
               </div>
             </div>
@@ -483,354 +384,85 @@ export function ReportPage() {
           {exportError && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                background: '#fee2e2',
-                border: '1px solid #fecaca',
-                color: '#991b1b',
-                borderRadius: 12,
-                padding: '10px 14px',
-                marginBottom: 18,
-                fontSize: 13,
-              }}
+              className="flex items-center justify-between gap-3 bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] rounded-[12px] px-[14px] py-[10px] mb-[18px] text-[13px]"
             >
               <span>{exportError}</span>
               <button
                 type="button"
                 onClick={() => setExportError(null)}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #fecaca',
-                  borderRadius: 8,
-                  padding: '3px 9px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: '#991b1b',
-                  cursor: 'pointer',
-                }}
+                className="bg-white border border-[#fecaca] rounded-[8px] px-[9px] py-[3px] text-[12px] font-semibold text-[#991b1b] cursor-pointer"
               >
                 Dismiss
               </button>
             </div>
           )}
 
-          {normFiles.length > 0 && (
-            <section aria-label="Normalized input schemas" style={{ marginTop: 28 }}>
-              <h2
-                style={{
-                  margin: '0 0 12px',
-                  fontSize: 18,
-                  fontWeight: 700,
-                  color: '#071c29',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <FileCheck2 size={18} aria-hidden="true" />
-                <span>Canonical schema normalization ({normFiles.length} sources)</span>
-              </h2>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-                  gap: 14,
-                }}
-              >
-                {normFiles.map((file) => (
-                  <div
-                    key={file.source_role}
-                    style={{
-                      background: '#f8fafc',
-                      border: '1px solid #d8e0e8',
-                      borderRadius: 14,
-                      padding: '14px 16px',
-                    }}
-                  >
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#071c29' }}>
-                      {file.source_role}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                      {file.file_name}
-                    </div>
-                    <div
-                      style={{
-                        marginTop: 10,
-                        fontSize: 13,
-                        color: '#071c29',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <span>Normalized rows:</span>
-                      <strong>{file.normalized_row_count}</strong>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 13,
-                        color: '#071c29',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <span>Mapped fields:</span>
-                      <strong>{Object.keys(file.canonical_mapping || {}).length}</strong>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 13,
-                        color: '#071c29',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <span>Gross volume:</span>
-                      <strong>{formatInrCompact(file.total_gross_amount)}</strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section aria-label="Case resolution overview" style={{ marginTop: 28 }}>
-            <h2
-              style={{
-                margin: '0 0 12px',
-                fontSize: 18,
-                fontWeight: 700,
-                color: '#071c29',
-              }}
-            >
+          <section aria-label="Case resolution overview" className="mt-7">
+            <h2 className="mt-0 mb-3 text-[18px] font-bold text-[#071c29]">
               Case overview
             </h2>
-            <div className="report-overview-card" style={{ marginTop: 0 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  padding: '18px 22px',
-                  borderBottom: '1px solid #e2e8f0',
-                }}
-              >
+            <div className="mt-0 bg-white border border-[#d8e0e8] rounded-[16px] overflow-hidden">
+              <div className="flex items-center justify-between gap-4 px-[22px] py-[18px] border-b border-[#e2e8f0]">
                 <div>
-                  <div className="overview-title">Cases resolved by agent</div>
-                  <div className="overview-subtitle" style={{ marginTop: 2 }}>
+                  <div className="text-[14px] font-semibold text-[#071c29]">
+                    Cases resolved by agent
+                  </div>
+                  <div className="text-[14px] text-[#64748b] mt-[2px]">
                     Matched deterministically or auto-accepted above 90% confidence threshold
                   </div>
                 </div>
                 <span
-                  className="status-count-badge is-green"
+                  className="inline-flex items-center gap-[5px] px-3 py-1 rounded-full text-[13px] font-bold bg-[#dcfce7] text-[#166534] border border-[#bbf7d0]"
                   aria-label={`${activeRun.agentResolvedCount} agent-resolved cases`}
                 >
                   <span>{activeRun.agentResolvedCount}</span>
                 </span>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  padding: '18px 22px',
-                  flexWrap: 'wrap',
-                }}
-              >
+              <div className="flex items-center justify-between gap-4 px-[22px] py-[18px] flex-wrap">
                 <div>
-                  <div className="overview-title">Human exception queue</div>
-                  <div className="overview-subtitle" style={{ marginTop: 2 }}>
+                  <div className="text-[14px] font-semibold text-[#071c29]">
+                    Human exception queue
+                  </div>
+                  <div className="text-[14px] text-[#64748b] mt-[2px]">
                     Below-threshold, high-value, or critical anomaly cases pending approval
                   </div>
                 </div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-                  <span
-                    className="status-count-badge is-red"
-                    aria-label={`${pendingCasesCount} human review cases pending`}
-                  >
-                    <span>{pendingCasesCount}</span>
-                  </span>
+                <div className="inline-flex items-center gap-3">
                   <button
                     type="button"
-                    className="sirius-btn-primary"
+                    className="sirius-btn-primary rounded-[10px] px-4 py-[9px] text-[13px] font-semibold"
                     disabled={isRunning}
                     onClick={() => navigate('human-review')}
-                    style={{
-                      borderRadius: 10,
-                      padding: '9px 16px',
-                      fontSize: 13,
-                      fontWeight: 600,
-                    }}
                   >
                     <span>Review cases</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </button>
+                  <span
+                    className="inline-flex items-center gap-[5px] px-3 py-1 rounded-full text-[13px] font-bold bg-[#fee2e2] text-[#991b1b] border border-[#fecaca]"
+                    aria-label={`${pendingCasesCount} human review cases pending`}
+                  >
+                    <span>{pendingCasesCount}</span>
+                  </span>
                 </div>
               </div>
             </div>
           </section>
 
-          {activeRun.evals && (
-            <section aria-label="AI evaluation metrics" style={{ marginTop: 28 }}>
-              <h2
-                style={{
-                  margin: '0 0 12px',
-                  fontSize: 18,
-                  fontWeight: 700,
-                  color: '#071c29',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>AI Reconciliation Evals & Audit Scorecard</span>
-              </h2>
-              <div
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #d8e0e8',
-                  borderRadius: 16,
-                  padding: '18px 22px',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                    gap: 14,
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Overall Eval Score</div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: '#071c29' }}>
-                      {Math.round(activeRun.evals.overallEvalScore * 100)}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Grounding</div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: '#166534' }}>
-                      {Math.round(activeRun.evals.groundingScore * 100)}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Math Consistency</div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: '#071c29' }}>
-                      {Math.round(activeRun.evals.mathConsistencyScore * 100)}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Policy Compliance</div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: '#071c29' }}>
-                      {Math.round(activeRun.evals.policyComplianceScore * 100)}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>LLM Judge Agreement</div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: '#071c29' }}>
-                      {Math.round(activeRun.evals.judgeAgreementScore * 100)}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Hallucinations</div>
-                    <div
-                      style={{
-                        fontSize: 20,
-                        fontWeight: 700,
-                        color: activeRun.evals.hallucinationCount === 0 ? '#166534' : '#991b1b',
-                      }}
-                    >
-                      {activeRun.evals.hallucinationCount}
-                    </div>
-                  </div>
-                </div>
-
-                {(() => {
-                  const llmTel = (activeRun.evals.evalBreakdown?.llm_telemetry ?? {}) as {
-                    batches_total?: number;
-                    total_tokens?: number;
-                    elapsed_ms?: number;
-                    model_distribution?: Record<string, number>;
-                  };
-                  const distEntries = Object.entries(llmTel.model_distribution ?? {});
-                  if (distEntries.length === 0) {
-                    return null;
-                  }
-                  return (
-                    <div
-                      style={{
-                        marginTop: 16,
-                        paddingTop: 14,
-                        borderTop: '1px solid #e2e8f0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        flexWrap: 'wrap',
-                        fontSize: 12,
-                        color: '#475569',
-                      }}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <Cpu size={14} aria-hidden="true" />
-                        <strong>Distributed LLM Load:</strong>
-                        {distEntries.map(([model, count]) => `${model} (${count})`).join(' · ')}
-                      </span>
-                      <span>
-                        {llmTel.batches_total ?? 0} batches · {llmTel.total_tokens ?? 0} tokens ·{' '}
-                        {((llmTel.elapsed_ms ?? 0) / 1000).toFixed(1)}s
-                      </span>
-                    </div>
-                  );
-                })()}
-              </div>
-            </section>
-          )}
-
-          <section aria-label="Report exports" style={{ marginTop: 28 }}>
-            <h2
-              style={{
-                margin: '0 0 12px',
-                fontSize: 18,
-                fontWeight: 700,
-                color: '#071c29',
-              }}
-            >
+          <section aria-label="Report exports" className="mt-7">
+            <h2 className="mt-0 mb-3 text-[18px] font-bold text-[#071c29]">
               Exports
             </h2>
-            <div
-              style={{
-                background: '#ffffff',
-                border: '1px solid #d8e0e8',
-                borderRadius: 16,
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  padding: '16px 22px',
-                  borderBottom: '1px solid #e2e8f0',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <span style={{ fontSize: 14, fontWeight: 500, color: '#071c29' }}>
+            <div className="bg-white border border-[#d8e0e8] rounded-[16px] overflow-hidden">
+              <div className="flex items-center justify-between gap-4 px-[22px] py-4 border-b border-[#e2e8f0] flex-wrap">
+                <span className="text-[14px] font-medium text-[#071c29]">
                   Matched transactions
                 </span>
                 <button
                   type="button"
-                  className="sirius-btn-secondary"
+                  className="sirius-btn-secondary rounded-[10px] px-[14px] py-2 text-[13px]"
                   disabled={isRunning || exportingKind !== null}
                   onClick={() => void handleExportClick('matched')}
-                  style={{ borderRadius: 10, padding: '8px 14px', fontSize: 13 }}
                 >
                   {exportingKind === 'matched' ? (
                     <Loader2 size={14} className="spin" aria-hidden="true" />
@@ -841,25 +473,15 @@ export function ReportPage() {
                 </button>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  padding: '16px 22px',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <span style={{ fontSize: 14, fontWeight: 500, color: '#071c29' }}>
+              <div className="flex items-center justify-between gap-4 px-[22px] py-4 flex-wrap">
+                <span className="text-[14px] font-medium text-[#071c29]">
                   Cases resolved by agent
                 </span>
                 <button
                   type="button"
-                  className="sirius-btn-secondary"
+                  className="sirius-btn-secondary rounded-[10px] px-[14px] py-2 text-[13px]"
                   disabled={isRunning || exportingKind !== null}
                   onClick={() => void handleExportClick('agent_resolved')}
-                  style={{ borderRadius: 10, padding: '8px 14px', fontSize: 13 }}
                 >
                   {exportingKind === 'agent_resolved' ? (
                     <Loader2 size={14} className="spin" aria-hidden="true" />

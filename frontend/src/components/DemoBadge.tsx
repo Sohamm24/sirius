@@ -6,20 +6,7 @@ interface DemoBadgeProps {
 
 export function DemoBadge({ label = 'Demo data' }: DemoBadgeProps) {
   return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '3px 10px',
-        borderRadius: 9999,
-        fontSize: 12,
-        fontWeight: 500,
-        backgroundColor: '#f1f5f9',
-        color: '#334155',
-        border: '1px solid #e2e8f0',
-      }}
-    >
+    <span className="inline-flex items-center gap-[6px] px-[10px] py-[3px] rounded-full text-[12px] font-medium bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]">
       <Info size={13} aria-hidden="true" />
       <span>{label}</span>
     </span>

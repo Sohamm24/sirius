@@ -4,9 +4,10 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 import pytest
 
+from app.dependencies import get_current_user, get_user_supabase_client
+from app.file_processing.services.storage_service import create_presigned_upload
 from app.main import app
-from app.services.storage_service import create_presigned_upload
-from app.utils.auth import AuthenticatedUser, get_current_user
+from app.user_service.type import AuthenticatedUser
 
 
 class _FakeQuery:
@@ -112,13 +113,13 @@ def test_reconciliation_api_lifecycle_and_case_action():
         name="Ops User",
         access_token="fake-jwt",
     )
+    app.dependency_overrides[get_user_supabase_client] = lambda: fake_client
 
     try:
         with (
-            patch("app.router.v1.reconciliation.create_user_supabase_client", AsyncMock(return_value=fake_client)),
-            patch("app.router.v1.reconciliation.job_manager.enqueue", AsyncMock()),
+            patch("app.worker.job_manager.job_manager.enqueue", AsyncMock()),
             patch(
-                "app.router.v1.upload_file.create_presigned_upload",
+                "app.file_processing.router.upload_file.create_presigned_upload",
                 AsyncMock(
                     return_value={
                         "bucket": "reconciliation-files",
@@ -225,7 +226,7 @@ async def test_create_presigned_upload_passes_options_model():
     class _FakeStorageClient:
         storage = SimpleNamespace(from_=lambda _bucket: _FakeBucket())
 
-    with patch("app.services.storage_service.create_user_supabase_client", AsyncMock(return_value=_FakeStorageClient())):
+    with patch("app.file_processing.services.storage_service.create_user_supabase_client", AsyncMock(return_value=_FakeStorageClient())):
         res = await create_presigned_upload(
             user_id="user-1",
             access_token="jwt-1",
